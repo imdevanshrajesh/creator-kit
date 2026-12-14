@@ -1,0 +1,6 @@
+
+#!/bin/bash
+
+MTM_ROOT="$HOME/MTM-Creator-Kit"
+
+exec python3 "$MTM_ROOT/scripts/mtm.py" "$@"

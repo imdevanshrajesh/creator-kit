@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scene_id": "SC01",
+  "title": "What Is an AI Agent?",
+  "description": "Introduce the concept of an AI agent using a simple visual explanation.",
+  "animation_tool": "manim",
+  "duration_seconds": 15.0,
+  "status": "planned",
+  "aspect_ratio": "16:9",
+  "resolution": "1920x1080",
+  "frame_rate": 30,
+  "created_at": "2026-12-13T19:02:38.135104+00:00",
+  "updated_at": "2026-12-13T19:02:38.135104+00:00"
+}
