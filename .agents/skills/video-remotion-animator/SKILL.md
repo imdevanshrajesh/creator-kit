@@ -66,21 +66,13 @@ Do not use:
 
 ## 3. Visual Style
 
-Follow the approved project design configuration.
+Read [references/design-system.md](./references/design-system.md) and follow the **Architectural Editorial / Mineral & Ink** design system (plus any overrides in `storyboard/brand.json` and `assets/brand/`):
 
-Default visual direction:
-
-- Minimal
-- Modern
-- Editorial
-- Technical
-- Clean typography
-- Strong contrast
-- Restrained colour palette
-- Consistent spacing
-- Purposeful motion
-
-Avoid generic AI-themed backgrounds, unnecessary particles, excessive glow, random floating shapes, and decorative animation without a communication purpose.
+- **Palette (Mineral & Ink):** Default **Bone** (`#EEECE4`, ~65% of video) + **Ink** (`#171916`, primary geometry/type and deliberate dark scenes) + restrained **Mineral** accents (`Stone #A5A69A`, `Limestone #D5D0C4`, `Terracotta #B65E40`, `Moss #64745D`, `Ochre #C3A66B`, `Slate #82969A`). Never use purple-blue gradients, neon cyan, glowing borders, 3D dot-meshes, or dashboard-style UI chrome.
+- **Geometry & Framing:** Logo-derived arcs, quarter-circles, rectangular planes, parallel bands, `4px` rounded structural corners, and `3px` consistent stroke weights. Align cleanly to a 12-column conceptual grid with intentional negative space (do **not** render visible gridlines, corner crosshairs, or repeated corner logo watermarks on every scene).
+- **Typography:** `Geist` (`Geist Sans`) for sentence-case headlines (`76–112px`), section headings (`48–64px`), and body (`28–36px`); `IBM Plex Mono` (`14–24px`) for technical labels and annotations.
+- **Motion & Timing:** Engineered, smooth, deliberate cubic easing (`Easing.bezier(0.22, 1, 0.36, 1)`) and linear math motion—avoid bounce, elastic scaling, and random jitter. Small transitions `250–450ms` (`8–14` frames); shape transforms `600–1000ms` (`18–30` frames); object assembly `1000–1800ms` (`30–54` frames).
+- **3D & Hybrid Rendering:** When 3D objects are needed alongside 2D SVG, use Three.js / React Three Fiber with matte physical materials (`roughness: 0.78`, `metalness: 0.05`) and soft key/fill studio lighting—sharing exact proportions and palette with 2D scenes.
 
 ## 4. Scene Implementation
 
@@ -192,10 +184,15 @@ Do not unintentionally truncate the final animation.
 
 ## 10. Project Structure
 
-Save each Remotion scene inside its project scene folder created by `scripts/creator_scenes.py` so `scripts/creator_render.py` can execute renders directly:
+Save shared design primitives, brand tokens, and animated logo components in `scenes/shared/` so all scenes inherit one extensible design system, and save each Remotion scene inside its project scene folder created by `scripts/creator_scenes.py` so `scripts/creator_render.py` can execute renders directly:
 
 ```text
+assets/
+    brand/                     # Creator logos (animated/static SVGs)
+storyboard/
+    brand.json                 # Editable theme, fonts, palette, logo config
 scenes/
+    shared/                    # Reusable tokens, Geometry, Motion, SceneTemplates, AnimatedLogo
     scene-01-opening/
         scene.json
         brief.md

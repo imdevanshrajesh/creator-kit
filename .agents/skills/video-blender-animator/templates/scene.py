@@ -34,7 +34,9 @@ material = bpy.data.materials.new(
     name="Scene_Material"
 )
 
-material.diffuse_color = (0.15, 0.4, 0.8, 1)
+material.diffuse_color = (0.714, 0.369, 0.251, 1)  # Mineral Terracotta (#B65E40)
+material.roughness = 0.78
+material.metallic = 0.05
 
 cube.data.materials.append(material)
 

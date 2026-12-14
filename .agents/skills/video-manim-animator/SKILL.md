@@ -60,18 +60,11 @@ Check the installed Manim version before using version-specific features.
 
 ## 3. Visual Style
 
-Follow the approved project visual configuration.
+Follow the **Architectural Editorial / Mineral & Ink** design system (plus any overrides in `storyboard/brand.json`):
 
-If no configuration exists, use a restrained default:
-
-- 16:9 composition.
-- Clean typography.
-- Consistent spacing.
-- Clear hierarchy.
-- Minimal decoration.
-- Smooth, purposeful motion.
-- High contrast.
-- No unnecessary visual effects.
+- **Palette:** Default **Bone** (`#EEECE4`) background with **Ink** (`#171916`) primary strokes/typography, or full **Ink** (`#171916`) dark scenes with **Bone** (`#EEECE4`) geometry. Use restrained mineral accents (`Stone #A5A69A`, `Limestone #D5D0C4`, `Terracotta #B65E40`, `Moss #64745D`, `Ochre #C3A66B`, `Slate #82969A`) selectively. Never use neon cyan, purple-blue gradients, or glowing edges.
+- **Geometry:** Circular arcs, quarter-circles, concentric geometry, parallel bands, `stroke_width=3` consistent strokes, and construction-based drawing (`Create`, `Write`, `Transform`) aligned with 2D Remotion scenes.
+- **Typography & Timing:** Sentence case text, generous negative space, smooth cubic rate functions (`smooth`), `0.3s–0.45s` quick transitions and `0.6s–1.0s` transformations (avoid bounce/elastic overshoot).
 
 Do not invent a new visual identity for individual scenes.
 

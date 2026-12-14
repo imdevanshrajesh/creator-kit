@@ -104,19 +104,20 @@ Flag visuals that are unnecessarily complicated.
 
 ### Phase 5 — Animation quality
 
-Review:
+Review against the **10-Point Visual Quality Checklist** (`video-storyboard/references/design-system.md`):
 
-- Rendering completeness.
-- Visual consistency.
-- Typography.
-- Alignment and spacing.
-- Animation smoothness.
-- Resolution.
-- Frame rate.
-- Missing assets.
-- Incorrect or incomplete scenes.
+- Uses the Mineral & Ink palette (`#EEECE4` Bone / `#171916` Ink + restrained accents) correctly (or creator-approved override).
+- Follows architectural composition principles (asymmetry, negative space, 12-column alignment).
+- Uses consistent geometry, proportions, and `3px`/`4px` structural rules.
+- 2D and 3D elements look like one cohesive design system.
+- Lighting and materials are restrained (matte, zero neon/purple-blue/glowing/dot-mesh slop).
+- Typography follows the `Geist` + `IBM Plex Mono` hierarchy cleanly.
+- Motion is deliberate, smooth, and free of elastic bounce or jitter.
+- Every visual element serves an explanatory or compositional purpose.
+- Scene transitions feel visually connected.
+- Crisp and readable at `1920 × 1080` (resolution, frame rate, completeness, zero missing assets).
 
-Inspect actual renders when available.
+Inspect actual renders and extracted frames when available.
 
 ### Phase 6 — Audio quality
 

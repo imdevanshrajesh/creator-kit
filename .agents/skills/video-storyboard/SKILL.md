@@ -43,30 +43,16 @@ If the script has unclear visual instructions, ask the Orchestrator for clarific
 
 ## 2. Visual Direction
 
-The visual identity should be:
+Read [references/design-system.md](./references/design-system.md) before designing any storyboard.
 
-- Minimal
-- Modern
-- Clean
-- Technical
-- Editorial
-- Cinematic where appropriate
-- Focused on clarity rather than decoration
+Unless the creator specifies another aesthetic, follow the **Architectural Editorial / Mineral & Ink** design system:
 
-Use visual storytelling to explain ideas, not simply to fill empty space.
-
-Avoid:
-
-- Excessive transitions
-- Random floating objects
-- Unnecessary particles
-- Overused glowing effects
-- Generic technology backgrounds
-- Excessive text
-- Unnecessary 3D
-- Visuals that do not support narration
-
-Prefer purposeful motion, strong composition, typography, diagrams, and meaningful transitions.
+- **Palette:** Default **Bone** (`#EEECE4`, ~65% of scenes) + **Ink** (`#171916`, typography, primary geometry, and deliberate dark scenes ~25%) + restrained **Mineral** accents (`Stone #A5A69A`, `Limestone #D5D0C4`, `Terracotta #B65E40`, `Moss #64745D`, `Ochre #C3A66B`, `Slate #82969A` ~10%). Never use all colours in one scene.
+- **Logo-derived geometry:** Circular arcs, partial/quarter circles, rectangular planes, `4px` rounded structural corners, `3px` consistent strokes, parallel bands, concentric geometry, and progressive path drawing. Do **not** turn every scene into a repeated logo watermark—use its geometry as the visual language and reserve the animated logo for intro/outro moments.
+- **Composition:** Asymmetrical 12-column conceptual grid with generous negative space (the grid is a conceptual guide, not a visible dashboard overlay or crosshair frame). Use the 6 composition templates (`Editorial introduction`, `Conceptual explanation`, `Technical breakdown`, `Comparison`, `Data and statistics`, `Transition`).
+- **Typography & motion:** `Geist` (sentence case) for display/body + `IBM Plex Mono` for technical labels; deliberate smooth cubic easing (`250–450 ms` small transitions, `600–1000 ms` shape transforms, no elastic bounce or jitter).
+- **Strict exclusions:** Never use purple-blue gradients, neon cyan, glowing outlines, 3D perspective dot-meshes, floating glass spheres, unnecessary particle backgrounds, glossy 3D objects, or generic software-dashboard frames.
+- Store project-specific overrides in `storyboard/brand.json` and brand files in `assets/brand/`.
 
 ## 3. Scene Design
 

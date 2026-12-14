@@ -47,23 +47,11 @@ Do not assume a specific Blender version.
 
 ## 3. Visual Direction
 
-Follow the approved project visual identity.
+Follow the **Architectural Editorial / Mineral & Ink** design system (plus any overrides in `storyboard/brand.json`):
 
-Default direction:
-
-- Minimal
-- Modern
-- Technical
-- Cinematic where appropriate
-- Clean geometry
-- Controlled lighting
-- Strong composition
-- Restrained materials
-- Purposeful camera movement
-
-Avoid unnecessary visual complexity.
-
-Do not use excessive particles, reflections, glow, or complicated environments unless the storyboard requires them.
+- **Palette & Materials:** Matte physical architectural models (`roughness: 0.78`, `metalness: 0.05`) in **Bone** (`#EEECE4`), **Ink** (`#171916`), **Stone** (`#A5A69A`), **Limestone** (`#D5D0C4`), **Terracotta** (`#B65E40`), **Moss** (`#64745D`), **Ochre** (`#C3A66B`), and **Slate** (`#82969A`).
+- **Lighting & Camera:** One soft key light, gentle fill light, subtle contact shadows, and orthographic or mild-perspective cameras matching 2D SVG proportions.
+- **Avoid:** Neon rim lighting, strong lens flares, excessive bloom, chrome reflections, glossy toys, and random orbiting cameras.
 
 ## 4. Scene Design
 
