@@ -97,4 +97,4 @@ Additional instructions, ideas or references:
 
 ---
 
-*Model to Method — Creator Kit*
+*Creator Kit*

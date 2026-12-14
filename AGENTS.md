@@ -1,18 +1,15 @@
-
-# Model to Method — Agent Instructions
+# Creator Kit — Agent Instructions
 
 ## 1. Project Identity
 
-This repository is the Model to Method (MTM) Creator Kit.
-
-Its purpose is to support the complete production of educational technology and AI videos, from research through final editing and archiving.
+This repository is **Creator Kit** — a universal, checkpoint-driven video production pipeline for educational, technical, and explainer videos, from research through final editing and archiving.
 
 The user is the final decision-maker. The agent is a production assistant.
 
 ## 2. Before Starting Work
 
 1. Read this file.
-2. Read `config/mtm.config.json`.
+2. Read `config/creator-kit.config.json`.
 3. Identify the current project using the user's instructions.
 4. Read the relevant skill in `.agents/skills/`.
 5. Check existing project files before creating or modifying anything.
@@ -24,27 +21,27 @@ Do not assume a project exists. Use the project manager to check.
 Use the main CLI from the repository root:
 
 ```bash
-python3 scripts/mtm.py help
+python3 scripts/creator.py help
 ```
 
 Common commands:
 
 ```bash
-python3 scripts/mtm.py new "Video Title"
-python3 scripts/mtm.py projects
-python3 scripts/mtm.py status PROJECT_ID
-python3 scripts/mtm.py tools
-python3 scripts/mtm.py workflow status PROJECT_ID
-python3 scripts/mtm.py scenes list PROJECT_ID
-python3 scripts/mtm.py assets list PROJECT_ID
-python3 scripts/mtm.py audio list PROJECT_ID
-python3 scripts/mtm.py archive check
-python3 scripts/mtm.py archive archive PROJECT_ID
+python3 scripts/creator.py new "Video Title"
+python3 scripts/creator.py projects
+python3 scripts/creator.py status PROJECT_ID
+python3 scripts/creator.py tools
+python3 scripts/creator.py workflow status PROJECT_ID
+python3 scripts/creator.py scenes list PROJECT_ID
+python3 scripts/creator.py assets list PROJECT_ID
+python3 scripts/creator.py audio list PROJECT_ID
+python3 scripts/creator.py archive check
+python3 scripts/creator.py archive archive PROJECT_ID
 ```
 
 For command-specific options, inspect the relevant script or its help output.
 
-Use the Python interpreter through `sys.executable` when writing Python automation that invokes other MTM scripts.
+Use the Python interpreter through `sys.executable` when writing Python automation that invokes other Creator Kit scripts.
 
 Do not use shell command construction with untrusted input. Prefer argument lists and `subprocess.run()`.
 
@@ -54,17 +51,17 @@ Use the relevant skill for each production stage.
 
 | Production task | Skill |
 |---|---|
-| Coordinate complete production | mtm-orchestrator |
-| Research and source verification | mtm-research |
-| Script writing | mtm-scriptwriter |
-| Storyboard and scene planning | mtm-storyboard |
-| Manim animations | mtm-manim-animator |
-| Remotion animations | mtm-remotion-animator |
-| Blender animations | mtm-blender-animator |
-| Voiceover, music and sound | mtm-audio-producer |
-| Video assembly | mtm-video-assembler |
-| Obsidian archiving | mtm-obsidian-archivist |
-| Quality checks | mtm-quality-control |
+| Coordinate complete production | video-orchestrator |
+| Research and source verification | video-research |
+| Script writing | video-scriptwriter |
+| Storyboard and scene planning | video-storyboard |
+| Manim animations | video-manim-animator |
+| Remotion animations | video-remotion-animator |
+| Blender animations | video-blender-animator |
+| Voiceover, music and sound | video-audio-producer |
+| Video assembly | video-assembler |
+| Obsidian archiving | video-obsidian-archivist |
+| Quality checks | video-quality-control |
 
 Read the complete `SKILL.md` before executing a skill.
 
@@ -165,7 +162,7 @@ Never publish a video automatically.
 
 The Obsidian vault location must come from:
 
-`config/mtm.config.json`
+`config/creator-kit.config.json`
 
 Never hardcode a vault path.
 
@@ -184,6 +181,6 @@ Do not modify original project files during archiving.
 
 ## 14. Core Principle
 
-MTM should behave like a controlled video production pipeline, not an autonomous publishing system.
+Creator Kit should behave like a controlled video production pipeline, not an autonomous publishing system.
 
 The agent prepares, executes approved tasks, verifies outputs and waits for the user's decisions.

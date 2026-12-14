@@ -1,0 +1,7 @@
+#!/bin/bash
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+DEFAULT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+CREATOR_KIT_ROOT="${CREATOR_KIT_ROOT:-$DEFAULT_ROOT}"
+
+exec python3 "$CREATOR_KIT_ROOT/scripts/creator.py" "$@"
