@@ -1,169 +1,235 @@
-# Creator Kit
+<div align="center">
 
-An AI-assisted, checkpoint-driven video production pipeline for educational, technical, and explainer videos—taking a natural-language idea from research and scriptwriting through storyboarding, animation (Manim, Remotion, Blender), audio production, DaVinci Resolve assembly, quality control, and Obsidian archiving.
+# 🎬 Creator Kit
+
+**An AI-assisted, checkpoint-driven video production pipeline for educational, technical, and explainer videos.**
+
+From a single natural-language idea through verified research, scriptwriting, storyboarding, modular animation, audio preparation, DaVinci Resolve assembly, quality control, and Obsidian archiving.
+
+<p>
+  <img src="https://img.shields.io/badge/Agent_Skills-11_Skills-6366F1?style=for-the-badge" alt="11 Agent Skills" />
+  <img src="https://img.shields.io/badge/Workflow-10_Stage_Gated-10B981?style=for-the-badge" alt="10 Stage Gated Workflow" />
+  <img src="https://img.shields.io/badge/Paid_APIs-Disabled_by_Default-F59E0B?style=for-the-badge" alt="Paid APIs Disabled by Default" />
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/Manim-CE-E85D04?style=flat-square&logo=python&logoColor=white" alt="Manim CE" />
+  <img src="https://img.shields.io/badge/Remotion-React-0B84F3?style=flat-square&logo=react&logoColor=white" alt="Remotion" />
+  <img src="https://img.shields.io/badge/Blender-3D-EA7600?style=flat-square&logo=blender&logoColor=white" alt="Blender" />
+  <img src="https://img.shields.io/badge/DaVinci_Resolve-Editing-233A51?style=flat-square&logo=davinciresolve&logoColor=white" alt="DaVinci Resolve" />
+  <img src="https://img.shields.io/badge/Audacity-Audio-0000CC?style=flat-square&logo=audacity&logoColor=white" alt="Audacity" />
+  <img src="https://img.shields.io/badge/FFmpeg-Media-007808?style=flat-square&logo=ffmpeg&logoColor=white" alt="FFmpeg" />
+  <img src="https://img.shields.io/badge/Obsidian-Archive-7C3AED?style=flat-square&logo=obsidian&logoColor=white" alt="Obsidian" />
+</p>
+
+</div>
 
 ---
 
-## How It Works
+## ⚡ Install via `npx skills`
 
-Creator Kit is organized as a universal **Agent Skill suite** inside `.agents/skills/` backed by Python automation in `scripts/` and configuration in `config/creator-kit.config.json`:
+Install all 11 Creator Kit skills globally across **Antigravity**, **Claude Code**, **Codex**, **Gemini CLI**, **Cursor**, and other Agent-Skills-compatible tools:
 
-- **Coordinator:** `video-orchestrator` (`.agents/skills/video-orchestrator/SKILL.md`)
-- **Specialist skills:** `video-research`, `video-scriptwriter`, `video-storyboard`, `video-manim-animator`, `video-remotion-animator`, `video-blender-animator`, `video-audio-producer`, `video-assembler`, `video-quality-control`, `video-obsidian-archivist`
+```bash
+npx skills add https://github.com/imdevanshrajesh/creator-kit -g
+```
 
-You interact in **natural language**. The orchestrator invokes the Creator Kit CLI scripts, creates project files, validates outputs, and pauses at every major stage for your explicit approval.
+> **Note:** Clone this repository to `~/creator-kit` as your local production workspace and CLI backend:
+> ```bash
+> git clone https://github.com/imdevanshrajesh/creator-kit.git ~/creator-kit
+> ```
+
+<details>
+<summary>Alternative: install specific skills, preview, or link via bundled Python installer</summary>
+
+```bash
+# List available skills without installing
+npx skills add https://github.com/imdevanshrajesh/creator-kit --list
+
+# Install only the orchestrator
+npx skills add https://github.com/imdevanshrajesh/creator-kit -g -s video-orchestrator
+
+# Or symlink directly from your local clone using the bundled installer
+python3 ~/creator-kit/.agents/skills/video-orchestrator/scripts/install_skills.py --target antigravity claude --dry-run
+python3 ~/creator-kit/.agents/skills/video-orchestrator/scripts/install_skills.py --target antigravity claude
+```
+
+Supported `--target` values in `install_skills.py`: `antigravity`, `agents`, `claude`, `codex`, `gemini`, `cursor`, `all`, or `custom --dest /path/to/skills`.
+
+</details>
 
 ---
 
-## Quick Start
+## 🧭 How the Pipeline Works
 
-### 1. Open or Install the Skill
+Creator Kit enforces a **strict 10-stage workflow**. Every major stage requires your explicit approval before advancing—no silent skips, no unverified claims, and no automatic publishing.
 
-- **Inside this repo (zero setup):** Open `~/creator-kit` in Antigravity, OpenAI Codex CLI, Cursor, or any Agent-Skills-compatible tool—`.agents/skills/` and `AGENTS.md` are discovered automatically.
-- **Globally across any workspace:** Link the skills into your tool's global skills directory (see [Installing & Accessing Across AI Tools](#installing--accessing-across-ai-tools) below).
+```mermaid
+flowchart LR
+  S1["1. Init"] --> S2["2. Research"]
+  S2 --> S3["3. Script"]
+  S3 --> S4["4. Storyboard"]
+  S4 --> S5["5. Animation"]
+  S5 --> S6["6. Audio"]
+  S6 --> S7["7. Assembly"]
+  S7 --> S8["8. QC"]
+  S8 --> S9["9. Review"]
+  S9 --> S10["10. Archive"]
+```
 
-### 2. Run First-Time Setup
+| Stage | Skill | Key Deliverables | Approval Gate |
+|---|---|---|---|
+| **1. Initialize** | `video-orchestrator` | `project.json`, `logs/video-brief.md` | Brief & project setup |
+| **2. Research** | `video-research` | `research.md`, `sources.md`, `claims.md`, `research-brief.md` | Verified sources & claims |
+| **3. Script** | `video-scriptwriter` | `outline.md`, `script.md`, `narration.md` | Title, outline & narration |
+| **4. Storyboard** | `video-storyboard` | `storyboard.md`, `scenes.json`, `asset-manifest.md` | Scene plan & tool routing |
+| **5. Animation** | `video-manim-animator` / `remotion` / `blender` | Per-scene code, low-res previews, `exports/scenes/` | Preview & final renders |
+| **6. Audio** | `video-audio-producer` | `audio-plan.md`, stems, `asset-licence-register.md` | Licences & audio mix |
+| **7. Assembly** | `video-assembler` | `edit-decision-list.md`, `assembly-manifest.json`, preview | DaVinci Resolve package |
+| **8. Quality Control** | `video-quality-control` | `logs/quality-report.md`, `logs/release-checklist.md` | QC sign-off |
+| **9. Final Review** | `video-orchestrator` | `ready_for_review` → manual Resolve polish | Creator sign-off |
+| **10. Archive** | `video-obsidian-archivist` | Non-destructive copy to `<vault>/<obsidian_folder>/` | Archived record |
 
-Ask your AI assistant:
+---
 
-> "Run Creator Kit first-run setup and check my configuration."
+## 🛠️ Production Stack & Tools
 
-Or run the readiness check directly:
+Creator Kit detects available CLI tools and macOS apps automatically (`bin/creator-kit tools`) without installing anything unless you approve it.
+
+| Icon | Tool | Role in Pipeline | Install / Notes (macOS) |
+|---|---|---|---|
+| <img src="https://img.shields.io/badge/-Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" /> | **Python 3** | Core CLI, project state, workflow & gates | Built-in / Homebrew |
+| <img src="https://img.shields.io/badge/-Manim-E85D04?style=flat-square&logo=python&logoColor=white" alt="Manim" /> | **Manim CE** | Mathematical equations, graphs, architecture diagrams | `pip install manim` / `brew` |
+| <img src="https://img.shields.io/badge/-Remotion-0B84F3?style=flat-square&logo=react&logoColor=white" alt="Remotion" /> | **Remotion** | Animated typography, charts, timelines, UI demos | Node.js + per-scene `remotion/` |
+| <img src="https://img.shields.io/badge/-Blender-EA7600?style=flat-square&logo=blender&logoColor=white" alt="Blender" /> | **Blender** | 3D environments, spatial scenes, camera motion | `brew install --cask blender` |
+| <img src="https://img.shields.io/badge/-FFmpeg-007808?style=flat-square&logo=ffmpeg&logoColor=white" alt="FFmpeg" /> | **FFmpeg & FFprobe** | Media validation, resolution/FPS checks, previews | `brew install ffmpeg` |
+| <img src="https://img.shields.io/badge/-Audacity-0000CC?style=flat-square&logo=audacity&logoColor=white" alt="Audacity" /> | **Audacity** | Optional narration cleanup & noise reduction | `brew install --cask audacity` |
+| <img src="https://img.shields.io/badge/-Resolve-233A51?style=flat-square&logo=davinciresolve&logoColor=white" alt="DaVinci Resolve" /> | **DaVinci Resolve** | Final timeline editing & Fairlight audio mixing | Manual install |
+| <img src="https://img.shields.io/badge/-Obsidian-7C3AED?style=flat-square&logo=obsidian&logoColor=white" alt="Obsidian" /> | **Obsidian** | Long-term knowledge base & project archiving | `brew install --cask obsidian` |
+
+---
+
+## 🤖 The 11-Skill Agent Suite
+
+All skills live in [`.agents/skills/`](./.agents/skills/) and follow the open Agent Skills `SKILL.md` standard:
+
+- 🎯 **`video-orchestrator`** — Main production coordinator, gatekeeper, setup & installer
+- 🔎 **`video-research`** — Primary-source research, claim verification & citation register
+- ✍️ **`video-scriptwriter`** — Outlines, conversational narration (~130–150 wpm) & visual cues
+- 🎨 **`video-storyboard`** — Scene breakdown, timing, asset planning & structured `scenes.json`
+- 📐 **`video-manim-animator`** — Modular Manim Community Edition Python scenes
+- ⚡ **`video-remotion-animator`** — Deterministic React/TypeScript motion graphics
+- 🧊 **`video-blender-animator`** — Scripted 3D Blender scenes & Eevee/Cycles renders
+- 🎙️ **`video-audio-producer`** — Voiceover cleanup, licence checks & separated audio stems
+- 🎞️ **`video-assembler`** — Compatible H.264/WAV packaging & DaVinci Resolve EDL handoff
+- ✅ **`video-quality-control`** — Independent file, media, licence & claim verification
+- 🗂️ **`video-obsidian-archivist`** — Non-destructive Obsidian vault archiving & wikilinks
+
+---
+
+## 🚀 Quick Start
+
+### 1. Run First-Time Setup
+
+Open `~/creator-kit` (or invoke `video-orchestrator` from any workspace) and ask your AI assistant:
+
+> *"Run Creator Kit first-run setup and check my configuration."*
+
+Or inspect readiness directly in the terminal:
 
 ```bash
 python3 .agents/skills/video-orchestrator/scripts/creator_configure.py --status
+./bin/creator-kit config check
+./bin/creator-kit tools
 ```
 
-First-run setup walks you through:
-- Configuring your Obsidian vault path (`paths.obsidian_vault_path`)
-- Inspecting installed vs missing production tools (`ffmpeg`, `ffprobe`, `manim`, `blender`, `DaVinci Resolve`, `Audacity`, `Obsidian`)
-- Reviewing defaults (`1920x1080`, `30` fps, `16:9`, `48000` Hz audio)
-- Confirming cost safety (`allow_paid_api_calls: false`, `$10/mo` cap) and MacBook M1 (8 GB RAM) sequential rendering rules
+### 2. Start or Resume a Video
 
-### 3. Start a Video
+Give your AI assistant a natural-language prompt:
 
-Give your AI assistant a video idea in natural language:
-
-> "Start a new video about how KV caching speeds up LLM inference for intermediate developers, around 8 minutes."
+> *"Start a new video about how KV caching speeds up LLM inference for intermediate developers, around 8 minutes."*
 
 Or resume an existing project:
 
-> "Continue video project `2026-12-13-how-ai-agents-work`."
+> *"Continue video project `2026-12-13-how-ai-agents-work`."*
 
 ---
 
-## Installing & Accessing Across AI Tools
+## 💻 CLI & Configuration Reference
 
-Creator Kit follows the standard `SKILL.md` Agent Skills format (`name` + YAML `description` + `scripts/` + `references/`), so the same skills work across tools.
+All defaults live in [`config/creator-kit.config.json`](./config/creator-kit.config.json) (`1920x1080`, `30` fps, `16:9`, `48000` Hz WAV, `mp4`/`h264`).
 
-### Automated Installer (Recommended)
-
-Use `install_skills.py` to symlink (default, stays synced with updates in this repo) or copy all 11 Creator Kit skills (`video-orchestrator` + 10 specialists) into your tool's global skills directory.
-
-Preview with `--dry-run` first:
+<details>
+<summary>View CLI commands & configuration options</summary>
 
 ```bash
-python3 ~/creator-kit/.agents/skills/video-orchestrator/scripts/install_skills.py --target antigravity --dry-run
-```
+# Projects
+./bin/creator-kit new "Video Title"
+./bin/creator-kit projects
+./bin/creator-kit status PROJECT_ID
 
-Install for one or more tools:
+# Workflow & Approval Gates
+./bin/creator-kit workflow status PROJECT_ID
+./bin/creator-kit workflow can-start PROJECT_ID STAGE
+./bin/creator-kit workflow start PROJECT_ID STAGE
+./bin/creator-kit approve status PROJECT_ID
+./bin/creator-kit approve approve PROJECT_ID STAGE
+./bin/creator-kit approve reject PROJECT_ID STAGE "Reason"
 
-| Tool | Command | Destination |
-|---|---|---|
-| **Antigravity** | `python3 ~/creator-kit/.agents/skills/video-orchestrator/scripts/install_skills.py --target antigravity` | `~/.gemini/config/skills/` |
-| **Shared Agent Skills** | `python3 ~/creator-kit/.agents/skills/video-orchestrator/scripts/install_skills.py --target agents` | `~/.agents/skills/` |
-| **Claude Code** | `python3 ~/creator-kit/.agents/skills/video-orchestrator/scripts/install_skills.py --target claude` | `~/.claude/skills/` |
-| **OpenAI Codex CLI** | `python3 ~/creator-kit/.agents/skills/video-orchestrator/scripts/install_skills.py --target codex` | `~/.codex/skills/` |
-| **Gemini CLI** | `python3 ~/creator-kit/.agents/skills/video-orchestrator/scripts/install_skills.py --target gemini` | `~/.gemini/skills/` |
-| **Cursor** | `python3 ~/creator-kit/.agents/skills/video-orchestrator/scripts/install_skills.py --target cursor` | `~/.cursor/skills/` |
-| **All of the above** | `python3 ~/creator-kit/.agents/skills/video-orchestrator/scripts/install_skills.py --target all` | All targets above |
-| **Any other tool** | `python3 ~/creator-kit/.agents/skills/video-orchestrator/scripts/install_skills.py --target custom --dest /path/to/skills` | Custom directory |
+# Scenes, Assets & Rendering
+./bin/creator-kit scenes init PROJECT_ID
+./bin/creator-kit scenes add PROJECT_ID --title "..." --description "..." --tool manim|remotion|blender --duration 10
+./bin/creator-kit scenes list PROJECT_ID
+./bin/creator-kit scenes check PROJECT_ID
+./bin/creator-kit render PROJECT_ID SC01 --quality low --class-name MainScene --execute
+./bin/creator-kit assets init PROJECT_ID
+./bin/creator-kit assets list PROJECT_ID
+./bin/creator-kit assets check PROJECT_ID
 
-Options:
-- `--mode copy` — Copy files instead of symlinking (useful if your tool blocks symlinks outside its config dir).
-- `--only-orchestrator` — Link/copy only `video-orchestrator`.
-- `--force` — Replace existing skill entries at the destination.
-- `--uninstall` — Remove symlinks pointing to this repository.
+# Audio, Media & Obsidian Archiving
+./bin/creator-kit audio init PROJECT_ID
+./bin/creator-kit audio list PROJECT_ID
+./bin/creator-kit audio check PROJECT_ID
+./bin/creator-kit media /path/to/video.mp4
+./bin/creator-kit archive configure /path/to/ObsidianVault
+./bin/creator-kit archive check
+./bin/creator-kit archive archive PROJECT_ID
 
-### Manual Installation (Any Tool)
-
-1. **Workspace-local:** Copy or symlink `~/creator-kit/.agents/skills/video-*` into your workspace's `.agents/skills/`, `.claude/skills/`, `.gemini/skills/`, or `.cursor/skills/` folder.
-2. **Global:** Symlink or copy `~/creator-kit/.agents/skills/video-*` into your tool's global skills folder.
-3. **Outside-repo invocation:** When running from a different working directory, ensure the agent can access `~/creator-kit` (or set `export CREATOR_KIT_ROOT="$HOME/creator-kit"`).
-
-### How to Trigger the Skill
-
-- **Automatic (model-invoked):** Mention Creator Kit or a video idea (e.g. *"Start a video project on..."*, *"Configure Creator Kit"*, *"Check video project status"*).
-- **Explicit:** Invoke `video-orchestrator` directly by name (e.g. `/video-orchestrator` or *"Use the video-orchestrator skill to..."* depending on your tool).
-
----
-
-## Configuration & First-Run Setup
-
-All settings live in `config/creator-kit.config.json`. You can configure Creator Kit conversationally through `video-orchestrator` or via CLI:
-
-```bash
-# Inspect readiness and missing tools/settings
-python3 .agents/skills/video-orchestrator/scripts/creator_configure.py --status
-
-# Configure Obsidian vault path
-python3 .agents/skills/video-orchestrator/scripts/creator_configure.py --vault "/path/to/your/ObsidianVault"
-
-# Update owner, timezone, resolution, frame rate, or tool toggles
+# Configuration Helper
+python3 .agents/skills/video-orchestrator/scripts/creator_configure.py --vault "/path/to/ObsidianVault"
 python3 .agents/skills/video-orchestrator/scripts/creator_configure.py \
   --set system.owner="your-name" \
   --set system.timezone="Asia/Dubai" \
   --set production.default_resolution=1920x1080 \
   --set production.default_frame_rate=30
-
-# Validate config and paths
-python3 scripts/creator.py config check
-python3 scripts/creator.py tools
 ```
 
-### Installing Optional Production Tools (macOS)
-
-Depending on which scenes and audio workflows you use, you may want to install:
-- **Media inspection & assembly previews:** `ffmpeg` / `ffprobe` (e.g. `brew install ffmpeg`)
-- **Math & technical animations:** `manim` (Manim Community Edition)
-- **Motion graphics:** `node` / `npm` + Remotion (per scene `remotion/` package)
-- **3D scenes:** `blender`
-- **Audio & editing:** `Audacity`, `DaVinci Resolve`
-- **Knowledge archive:** `Obsidian`
-
-The orchestrator checks installed tools via `scripts/creator_tools.py` and will never install software or spend paid API credits without your explicit approval.
+</details>
 
 ---
 
-## Production Stages & Approval Gates
+## 🛡️ Guardrails & Hardware Constraints
 
-Creator Kit enforces a strict 10-stage sequence with user approval checkpoints between stages:
-
-1. **Initialize project** (`bin/creator-kit new "Title"`, brief from `templates/video-brief.md`)
-2. **Research** (`video-research` → `research/research.md`, `sources.md`, `claims.md`, `research-brief.md`)
-3. **Script** (`video-scriptwriter` → `script/outline.md`, `script.md`, `narration.md`)
-4. **Storyboard** (`video-storyboard` + `creator-kit scenes` → `storyboard/*`, `scenes/scenes.json`)
-5. **Animation** (`video-manim-animator` / `video-remotion-animator` / `video-blender-animator`, low-res previews first, sequential renders for 8 GB M1 RAM)
-6. **Audio** (`video-audio-producer` + `creator-kit audio` → narration cleanup, licensed music/SFX, stems)
-7. **Assembly** (`video-assembler` → DaVinci Resolve-ready scene exports, stems, `edit/edit-decision-list.md`)
-8. **Quality control** (`video-quality-control` → `logs/quality-report.md`, `logs/release-checklist.md`)
-9. **Final user review** (`ready_for_review` → manual DaVinci Resolve polish & user sign-off; never auto-published)
-10. **Archive** (`video-obsidian-archivist` + `creator-kit archive archive PROJECT_ID` → non-destructive copy to Obsidian)
+- **Human-in-the-loop:** Every stage gate, file overwrite/deletion, software install, and paid API toggle requires explicit user approval. Never auto-publishes.
+- **Cost safety:** `allow_paid_api_calls: false` by default with a `$10/mo` configurable cap (`ai.monthly_api_budget_usd`).
+- **Low-memory friendly:** Tuned for Apple MacBook M1 (8 GB unified memory, 256 GB SSD)—renders one scene sequentially with low-resolution previews before final renders.
+- **Voice integrity:** Uses your own recorded narration; never clones or synthesizes voice without explicit permission.
 
 ---
 
-## Repository Structure
+## 📁 Repository Structure
 
 ```text
 creator-kit/
 ├── AGENTS.md                        # Global agent rules and workflow constraints
-├── README.md                        # Setup, cross-tool installation, and usage guide
+├── README.md                        # Overview, npx skills install, and CLI guide
 ├── bin/creator-kit                  # Shell wrapper for scripts/creator.py
 ├── config/creator-kit.config.json   # Paths, defaults, tool toggles, budget, approval gates
 ├── templates/video-brief.md         # Video production brief template
 ├── projects/                        # Active & archived video project directories
 ├── exports/                         # Top-level exports directory
 ├── logs/                            # Top-level logs directory
-├── scripts/                         # Core Creator Kit CLI modules (creator.py, creator_*.py)
+├── scripts/                         # Core CLI modules (creator.py, creator_*.py)
 └── .agents/skills/                  # video-orchestrator + 10 specialist video-* skills
 ```

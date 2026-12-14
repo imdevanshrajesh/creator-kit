@@ -12,9 +12,21 @@ Open `~/creator-kit` directly in any tool that reads `.agents/skills/` and `AGEN
 
 The orchestrator and all 10 specialist skills are discovered automatically.
 
-## Option 2: Global Installation Across Tools
+## Option 2: Global Installation via `npx skills` (Recommended)
 
-To invoke `video-orchestrator` from **any** workspace or directory, run the bundled installer script (symlinks keep skills synced with `~/creator-kit/.agents/skills/`):
+Install all 11 skills directly from GitHub across supported agents:
+
+```bash
+# List available skills
+npx skills add https://github.com/imdevanshrajesh/creator-kit --list
+
+# Install all 11 skills globally
+npx skills add https://github.com/imdevanshrajesh/creator-kit -g
+```
+
+## Option 3: Global Installation via Bundled Script (Local Symlinks)
+
+To invoke `video-orchestrator` from **any** workspace or directory while keeping symlinks pointed at your local `~/creator-kit/.agents/skills/` clone:
 
 ```bash
 # Preview first
