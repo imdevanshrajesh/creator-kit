@@ -1,0 +1,10 @@
+name: GitHub CLI
+type: vcs
+description: "GitHub command-line interface"
+install:
+  mac: "brew install gh"
+  windows: "winget install -e --id GitHub.cli"
+  linux: "sudo apt update && sudo apt install -y gh"
+commands:
+  run: "gh"
+  version: "gh --version"

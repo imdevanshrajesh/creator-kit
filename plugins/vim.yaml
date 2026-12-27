@@ -1,0 +1,10 @@
+name: Vim
+type: editor
+description: "Classic text editor"
+install:
+  mac: "brew install vim"
+  windows: "winget install -e --id vim.vim"
+  linux: "sudo apt update && sudo apt install -y vim"
+commands:
+  run: "vim"
+  version: "vim --version"

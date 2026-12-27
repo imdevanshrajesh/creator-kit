@@ -1,0 +1,11 @@
+
+name: Curl
+type: util
+description: "HTTP command-line tool"
+install:
+  mac: "brew install curl"
+  windows: "winget install -e --id curl.curl"
+  linux: "sudo apt update && sudo apt install -y curl"
+commands:
+  run: "curl"
+  version: "curl --version"

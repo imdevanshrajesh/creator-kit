@@ -1,0 +1,10 @@
+name: FFmpeg
+type: media
+description: "FFmpeg multimedia framework"
+install:
+  mac: "brew install ffmpeg"
+  windows: "winget install -e --id Gyan.FFmpeg"
+  linux: "sudo apt update && sudo apt install -y ffmpeg"
+commands:
+  run: "ffmpeg"
+  version: "ffmpeg -version"

@@ -1,0 +1,10 @@
+name: Postman
+type: api
+description: "Postman API client"
+install:
+  mac: "brew install --cask postman"
+  windows: "winget install -e --id Postman.Postman"
+  linux: "sudo snap install postman"
+commands:
+  run: "postman"
+  version: ""

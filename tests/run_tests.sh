@@ -1,0 +1,386 @@
+#!/usr/bin/env bash
+# Automated Test Suite for Creator Kit (Video Production Pipeline + AI Developer Stack)
+# Runs strictly inside an isolated temporary directory — NEVER modifies ~/.gemini/config/skills.
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/creator-kit-test.XXXXXX")"
+trap 'rm -rf "${TMP_DIR}"' EXIT
+
+PASS=0
+FAIL=0
+
+assert_ok() {
+  local name="$1"
+  shift
+  if "$@" >/dev/null 2>&1; then
+    printf '[PASS] %s\n' "${name}"
+    PASS=$((PASS + 1))
+  else
+    printf '[FAIL] %s\n' "${name}" >&2
+    FAIL=$((FAIL + 1))
+  fi
+}
+
+assert_fail() {
+  local name="$1"
+  shift
+  if "$@" >/dev/null 2>&1; then
+    printf '[FAIL] %s (expected non-zero exit)\n' "${name}" >&2
+    FAIL=$((FAIL + 1))
+  else
+    printf '[PASS] %s\n' "${name}"
+    PASS=$((PASS + 1))
+  fi
+}
+
+echo "=== Running Creator Kit Test Suite ==="
+echo "Isolated temp dir: ${TMP_DIR}"
+
+# 1. Syntax checks on all scripts, ./creator-kit, ./bin/creator-kit, and scripts/creator_stack.mjs
+for s in "${REPO_ROOT}"/install.sh "${REPO_ROOT}"/creator-kit "${REPO_ROOT}"/bin/creator-kit "${REPO_ROOT}"/scripts/*.sh "${REPO_ROOT}"/scripts/lib/*.sh "${REPO_ROOT}"/tools/security/*.sh "${REPO_ROOT}"/tests/*.sh; do
+  assert_ok "Bash syntax check: $(basename "${s}")" bash -n "${s}"
+done
+if command -v node >/dev/null 2>&1; then
+  assert_ok "Node.js syntax check: creator_stack.mjs" node --check "${REPO_ROOT}/scripts/creator_stack.mjs"
+  for m in "${REPO_ROOT}"/packages/*/*.mjs; do
+    assert_ok "Node.js syntax check: $(basename "${m}")" node --check "${m}"
+  done
+fi
+
+# 1b. Creator Kit video production Python CLI checks
+assert_ok "Creator Kit Python CLI help works via bin/creator-kit" "${REPO_ROOT}/bin/creator-kit" help
+assert_ok "Creator Kit Python CLI config check works via ./creator-kit" "${REPO_ROOT}/creator-kit" config check
+assert_ok "Creator Kit Python CLI tools check works via ./creator-kit" "${REPO_ROOT}/creator-kit" tools
+
+# 2. Verify script passes on repo catalogs and custom SKILL.md files (including all 11 video-* skills)
+assert_ok "verify.sh validates catalogs and custom skills" \
+  "${REPO_ROOT}/scripts/verify.sh" --scope project --project-dir "${TMP_DIR}/proj1"
+
+# 3. Dry-run --all leaves target directory untouched
+assert_ok "install.sh --all --dry-run succeeds" \
+  "${REPO_ROOT}/scripts/install.sh" --all --dry-run --project-dir "${TMP_DIR}/proj_dry"
+assert_ok "dry-run did not create .agents/skills" test ! -d "${TMP_DIR}/proj_dry/.agents/skills"
+
+# 4. Individual custom skill install (project scope)
+mkdir -p "${TMP_DIR}/proj_custom"
+assert_ok "install.sh installs custom skill creator-kit-project-documentation" \
+  "${REPO_ROOT}/scripts/install.sh" --skill creator-kit-project-documentation --project-dir "${TMP_DIR}/proj_custom"
+assert_ok "SKILL.md exists at .agents/skills/creator-kit-project-documentation/SKILL.md" \
+  test -f "${TMP_DIR}/proj_custom/.agents/skills/creator-kit-project-documentation/SKILL.md"
+assert_ok "manifest records creator-kit-project-documentation" \
+  grep -q '"creator-kit-project-documentation"' "${TMP_DIR}/proj_custom/.agents/skills/.creator-kit-manifest.json"
+
+# 4b. Video category install (all 11 core Creator Kit video-* skills)
+mkdir -p "${TMP_DIR}/proj_video"
+assert_ok "./creator-kit install --category video installs all 11 video production skills" \
+  "${REPO_ROOT}/creator-kit" install --category video --project-dir "${TMP_DIR}/proj_video"
+assert_ok "video-orchestrator SKILL.md installed" \
+  test -f "${TMP_DIR}/proj_video/.agents/skills/video-orchestrator/SKILL.md"
+assert_ok "video-obsidian-archivist SKILL.md installed" \
+  test -f "${TMP_DIR}/proj_video/.agents/skills/video-obsidian-archivist/SKILL.md"
+assert_ok "./creator-kit verify passes on installed video skills" \
+  "${REPO_ROOT}/creator-kit" verify --project-dir "${TMP_DIR}/proj_video"
+
+# 5. Category install (documentation) & dry-run for design/security
+mkdir -p "${TMP_DIR}/proj_cat"
+assert_ok "install.sh --category documentation installs custom skill" \
+  "${REPO_ROOT}/scripts/install.sh" --category documentation --project-dir "${TMP_DIR}/proj_cat"
+assert_ok "install.sh --category design --dry-run succeeds" \
+  "${REPO_ROOT}/scripts/install.sh" --category design --dry-run --project-dir "${TMP_DIR}/proj_cat"
+assert_ok "install.sh --category security --dry-run succeeds" \
+  "${REPO_ROOT}/scripts/install.sh" --category security --dry-run --project-dir "${TMP_DIR}/proj_cat"
+
+# 6. Isolated global scope test via ANTIGRAVITY_GLOBAL_SKILLS_DIR (never touches real ~/.gemini)
+export ANTIGRAVITY_GLOBAL_SKILLS_DIR="${TMP_DIR}/fake_global_skills"
+assert_ok "install.sh --skill manim-development --scope global (isolated)" \
+  "${REPO_ROOT}/scripts/install.sh" --skill manim-development --scope global
+assert_ok "global SKILL.md exists in isolated fake global dir" \
+  test -f "${ANTIGRAVITY_GLOBAL_SKILLS_DIR}/manim-development/SKILL.md"
+assert_ok "verify.sh passes on isolated global scope" \
+  "${REPO_ROOT}/scripts/verify.sh" --scope global
+
+# 7. Existing unmanaged skill preservation (MUST NOT overwrite or uninstall)
+mkdir -p "${TMP_DIR}/proj_preserve/.agents/skills/creator-kit-project-documentation"
+echo "USER CUSTOM CONTENT" > "${TMP_DIR}/proj_preserve/.agents/skills/creator-kit-project-documentation/SKILL.md"
+assert_ok "install.sh skips unmanaged existing skill even with --force" \
+  "${REPO_ROOT}/scripts/install.sh" --skill creator-kit-project-documentation --force --project-dir "${TMP_DIR}/proj_preserve"
+assert_ok "unmanaged existing SKILL.md content preserved intact" \
+  grep -q "USER CUSTOM CONTENT" "${TMP_DIR}/proj_preserve/.agents/skills/creator-kit-project-documentation/SKILL.md"
+assert_fail "uninstall.sh refuses to remove unmanaged skill" \
+  "${REPO_ROOT}/scripts/uninstall.sh" --skill creator-kit-project-documentation --project-dir "${TMP_DIR}/proj_preserve"
+assert_ok "unmanaged skill still exists after rejected uninstall" \
+  test -f "${TMP_DIR}/proj_preserve/.agents/skills/creator-kit-project-documentation/SKILL.md"
+
+# 8. Reject installing tools / MCP servers as Agent Skills
+assert_fail "install.sh rejects Security Tool (semgrep) as Agent Skill" \
+  "${REPO_ROOT}/scripts/install.sh" --skill semgrep --project-dir "${TMP_DIR}/proj_custom"
+assert_fail "install.sh rejects Development Tool (playwright) as Agent Skill" \
+  "${REPO_ROOT}/scripts/install.sh" --skill playwright --project-dir "${TMP_DIR}/proj_custom"
+assert_fail "install.sh rejects MCP Server (chrome-devtools-mcp) as Agent Skill" \
+  "${REPO_ROOT}/scripts/install.sh" --skill chrome-devtools-mcp --project-dir "${TMP_DIR}/proj_custom"
+
+# 9. Safely skip unverified skill without failing (via isolated temp catalog)
+cat > "${TMP_DIR}/unverified-skills.json" <<'JSON'
+{
+  "schema_version": "1.0.0",
+  "skills": [
+    {
+      "id": "unverified-demo",
+      "name": "Unverified Demo",
+      "category": "planning",
+      "status": "unverified",
+      "repository": "https://github.com/example/unverified",
+      "install_method": "unverified",
+      "purpose": "Synthetic fixture for testing unverified skill skipping.",
+      "license": "MIT",
+      "dependencies": []
+    }
+  ]
+}
+JSON
+assert_ok "install.sh safely skips unverified skill 'unverified-demo'" \
+  env CREATOR_KIT_CATALOG_SKILLS="${TMP_DIR}/unverified-skills.json" \
+  "${REPO_ROOT}/scripts/install.sh" --skill unverified-demo --project-dir "${TMP_DIR}/proj_custom"
+assert_ok "unverified skill 'unverified-demo' was NOT installed" \
+  test ! -d "${TMP_DIR}/proj_custom/.agents/skills/unverified-demo"
+assert_ok "./creator-kit install safely skips unverified skill 'unverified-demo'" \
+  env CREATOR_KIT_CATALOG_SKILLS="${TMP_DIR}/unverified-skills.json" \
+  "${REPO_ROOT}/creator-kit" install --skill unverified-demo --project-dir "${TMP_DIR}/proj_custom"
+
+# 10. Update managed skill
+assert_ok "update.sh updates managed skill cleanly" \
+  "${REPO_ROOT}/scripts/update.sh" --project-dir "${TMP_DIR}/proj_custom"
+
+# 11. Uninstall managed skill while preserving unrelated skill in same directory
+mkdir -p "${TMP_DIR}/proj_custom/.agents/skills/unrelated-user-skill"
+echo "KEEP ME" > "${TMP_DIR}/proj_custom/.agents/skills/unrelated-user-skill/SKILL.md"
+assert_ok "uninstall.sh removes Creator Kit-managed skill" \
+  "${REPO_ROOT}/scripts/uninstall.sh" --skill creator-kit-project-documentation --project-dir "${TMP_DIR}/proj_custom"
+assert_ok "managed skill directory removed" \
+  test ! -d "${TMP_DIR}/proj_custom/.agents/skills/creator-kit-project-documentation"
+assert_ok "unrelated user skill preserved intact after uninstall" \
+  grep -q "KEEP ME" "${TMP_DIR}/proj_custom/.agents/skills/unrelated-user-skill/SKILL.md"
+
+# 12. Security tools installer dry-run
+assert_ok "tools/security/install-security-tools.sh --dry-run succeeds" \
+  "${REPO_ROOT}/tools/security/install-security-tools.sh" --dry-run
+
+# 13. README & docs relative links check + SVG XML validation
+assert_ok "All relative markdown links in README.md and docs/*.md resolve to existing files" \
+  python3 - "${REPO_ROOT}" <<'PY'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+targets = [root / "README.md"] + sorted((root / "docs").glob("*.md"))
+for md in targets:
+    text = md.read_text(encoding="utf-8")
+    for match in re.finditer(r'\[[^\]]+\]\(([^)]+)\)', text):
+        raw = match.group(1)
+        if raw.startswith(("http://", "https://", "#", "mailto:")):
+            continue
+        file_part = raw.split("#", 1)[0]
+        if not file_part:
+            continue
+        resolved = (md.parent / file_part).resolve()
+        if not resolved.exists():
+            print(f"Broken link in {md.relative_to(root)}: {raw}", file=sys.stderr)
+            sys.exit(1)
+PY
+
+assert_ok "All 4 custom CreatorKit Studio SVGs (static & animated) are valid XML" \
+  python3 - "${REPO_ROOT}" <<'PY'
+import pathlib, sys, xml.etree.ElementTree as ET
+root = pathlib.Path(sys.argv[1])
+svgs = [
+    "assets/brand/creatorkit-studio-mark.svg",
+    "assets/brand/creatorkit-studio-mark-animated.svg",
+    "assets/brand/creatorkit-studio-hero-static.svg",
+    "assets/brand/creatorkit-studio-hero-animated.svg",
+]
+for rel in svgs:
+    p = root / rel
+    if not p.exists():
+        print(f"Missing SVG: {rel}", file=sys.stderr)
+        sys.exit(1)
+    ET.fromstring(p.read_text(encoding="utf-8"))
+    pub = root / "apps/web/public" / p.name
+    if not pub.exists():
+        print(f"Missing web public SVG: {pub}", file=sys.stderr)
+        sys.exit(1)
+PY
+
+# 13b. Tool Plugins (merged OneApp) & Go module integrity checks
+assert_ok "All 13 YAML tool plugins load cleanly via packages/core/plugins.mjs" \
+  node -e "import('${REPO_ROOT}/packages/core/plugins.mjs').then(m => { const p = m.loadToolPlugins('${REPO_ROOT}/plugins'); if (p.length !== 13) process.exit(1); })"
+assert_ok "./creator-kit plugin list succeeds" \
+  "${REPO_ROOT}/creator-kit" plugin list
+assert_ok "./creator-kit plugin info ffmpeg succeeds" \
+  "${REPO_ROOT}/creator-kit" plugin info ffmpeg
+assert_ok "./creator-kit plugin run git version succeeds" \
+  "${REPO_ROOT}/creator-kit" plugin run git version
+assert_ok "./creator-kit plugin install ffmpeg,obsidian --dry-run succeeds" \
+  "${REPO_ROOT}/creator-kit" plugin install ffmpeg,obsidian --dry-run
+assert_ok "./creator-kit plugin cleanup --dry-run succeeds" \
+  "${REPO_ROOT}/creator-kit" plugin cleanup --dry-run
+assert_ok "All Go files in cmd/, internal/, pkg/, main.go have valid package declarations" \
+  python3 - "${REPO_ROOT}" <<'PY'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+go_files = [root / "main.go"] + sorted(root.glob("cmd/*.go")) + sorted(root.glob("internal/*/*.go")) + sorted(root.glob("pkg/*/*.go"))
+if len(go_files) < 15:
+    sys.exit(1)
+for f in go_files:
+    txt = f.read_text(encoding="utf-8").strip()
+    if not txt.startswith("package "):
+        print(f"Invalid Go file (missing package): {f}", file=sys.stderr)
+        sys.exit(1)
+PY
+
+# 14. Interactive ./creator-kit CLI & multi-agent support checks
+assert_ok "./creator-kit --help succeeds" "${REPO_ROOT}/creator-kit" --help
+assert_ok "./creator-kit verify subcommand succeeds" \
+  "${REPO_ROOT}/creator-kit" verify --scope project --project-dir "${TMP_DIR}/proj1"
+
+mkdir -p "${TMP_DIR}/proj_claude"
+assert_ok "install.sh --agent claude-code installs custom skill into .claude/skills" \
+  "${REPO_ROOT}/scripts/install.sh" --skill creator-kit-project-documentation --agent claude-code --project-dir "${TMP_DIR}/proj_claude"
+assert_ok "Claude Code SKILL.md exists at .claude/skills/creator-kit-project-documentation/SKILL.md" \
+  test -f "${TMP_DIR}/proj_claude/.claude/skills/creator-kit-project-documentation/SKILL.md"
+assert_ok "verify.sh --agent claude-code passes" \
+  "${REPO_ROOT}/scripts/verify.sh" --agent claude-code --project-dir "${TMP_DIR}/proj_claude"
+
+mkdir -p "${TMP_DIR}/proj_wizard"
+assert_ok "./creator-kit interactive Skills -> Project Install installs custom skill and verifies" \
+  bash -c 'printf "1\n2\n%s\n1\n3\ncreator-kit-project-documentation\nI\n" "$1" | "$2/creator-kit"' _ "${TMP_DIR}/proj_wizard" "${REPO_ROOT}"
+assert_ok "./creator-kit interactive install created SKILL.md" \
+  test -f "${TMP_DIR}/proj_wizard/.agents/skills/creator-kit-project-documentation/SKILL.md"
+assert_ok "./creator-kit --dry-run interactive Skills -> Global Install succeeds" \
+  bash -c 'printf "1\n1\n1\n1\n" | "$1/creator-kit" --dry-run' _ "${REPO_ROOT}"
+assert_ok "CREATOR_KIT_FORCE_BASH=1 ./creator-kit --dry-run interactive Global Install succeeds" \
+  bash -c 'printf "1\n1\n1\n" | CREATOR_KIT_FORCE_BASH=1 "$1/creator-kit" --dry-run' _ "${REPO_ROOT}"
+
+# 15. OpenCode & Codex agent compatibility + Docker Sandboxes + Catalogue validation
+mkdir -p "${TMP_DIR}/proj_opencode"
+assert_ok "install.sh --agent opencode installs custom skill into .opencode/skills" \
+  "${REPO_ROOT}/creator-kit" install --skill creator-kit-project-documentation --agent opencode --project-dir "${TMP_DIR}/proj_opencode"
+assert_ok "OpenCode SKILL.md exists at .opencode/skills/creator-kit-project-documentation/SKILL.md" \
+  test -f "${TMP_DIR}/proj_opencode/.opencode/skills/creator-kit-project-documentation/SKILL.md"
+assert_ok "verify.sh --agent opencode passes" \
+  "${REPO_ROOT}/creator-kit" verify --agent opencode --project-dir "${TMP_DIR}/proj_opencode"
+
+mkdir -p "${TMP_DIR}/proj_codex"
+assert_ok "install.sh --agent codex installs custom skill into .agents/skills" \
+  "${REPO_ROOT}/creator-kit" install --skill creator-kit-project-documentation --agent codex --project-dir "${TMP_DIR}/proj_codex"
+assert_ok "verify.sh --agent codex passes" \
+  "${REPO_ROOT}/creator-kit" verify --agent codex --project-dir "${TMP_DIR}/proj_codex"
+
+assert_ok "docker-sandbox status succeeds" \
+  "${REPO_ROOT}/creator-kit" docker-sandbox status
+assert_ok "docker-sandbox install --dry-run succeeds" \
+  "${REPO_ROOT}/creator-kit" docker-sandbox install --dry-run
+
+cat > "${TMP_DIR}/fake-sbx" <<'SH'
+#!/usr/bin/env bash
+echo "sbx version 0.1.0-test"
+SH
+chmod +x "${TMP_DIR}/fake-sbx"
+assert_ok "docker-sandbox verify passes when sbx binary is present" \
+  env CREATOR_KIT_SBX_BIN="${TMP_DIR}/fake-sbx" "${REPO_ROOT}/creator-kit" docker-sandbox verify
+
+assert_ok "Shared catalogue validator passes on all 5 catalogs (39 skills, 27 apps)" \
+  node -e "import('${REPO_ROOT}/packages/catalogue/index.mjs').then(m => { const c = m.loadCatalogue(); if (c.applications.applications.length !== 27 || c.skills.skills.length !== 39) process.exit(1); })"
+
+cat > "${TMP_DIR}/bad-apps.json" <<'JSON'
+{ "categories": ["Coding & AI"], "applications": [{ "id": "bad", "name": "Bad App", "category": "Unknown", "description": "x", "url": "not-a-url", "domain": "x", "platforms": ["macOS"], "platform_verified": false }] }
+JSON
+assert_fail "Shared catalogue validator rejects malformed applications catalog" \
+  node -e "import('node:fs').then(async fs => { const { validateApplicationsCatalog } = await import('${REPO_ROOT}/packages/catalogue/validate.mjs'); validateApplicationsCatalog(JSON.parse(fs.readFileSync('${TMP_DIR}/bad-apps.json','utf8'))); })"
+
+# 16. Standalone install.sh zero-clone runtime check (excludes apps/web)
+assert_ok "root install.sh --dry-run succeeds" \
+  "${REPO_ROOT}/install.sh" --dry-run --dir "${TMP_DIR}/ck_home" --bin-dir "${TMP_DIR}/ck_bin"
+assert_ok "root install.sh installs standalone CLI runtime into isolated home" \
+  "${REPO_ROOT}/install.sh" --local-source "${REPO_ROOT}" --dir "${TMP_DIR}/ck_home" --bin-dir "${TMP_DIR}/ck_bin"
+assert_ok "standalone install excludes apps/web" \
+  test ! -d "${TMP_DIR}/ck_home/apps"
+assert_ok "standalone install includes catalog, packages, and video skills" \
+  test -f "${TMP_DIR}/ck_home/catalog/skills.json" -a -f "${TMP_DIR}/ck_home/packages/catalogue/index.mjs" -a -f "${TMP_DIR}/ck_home/.agents/skills/video-orchestrator/SKILL.md"
+mkdir -p "${TMP_DIR}/external_user_project"
+assert_ok "standalone creator-kit shim installs custom skill into separate user project" \
+  bash -c 'cd "$1" && "$2/creator-kit" install --skill creator-kit-project-documentation --agent antigravity --scope project' _ "${TMP_DIR}/external_user_project" "${TMP_DIR}/ck_bin"
+assert_ok "external user project received SKILL.md" \
+  test -f "${TMP_DIR}/external_user_project/.agents/skills/creator-kit-project-documentation/SKILL.md"
+
+# 17. Blender 3D skills & Official Blender MCP catalog + git-clone installer lifecycle
+assert_ok "catalog includes procedural-blender-animation, three-d-* skills, gpt-3d-skill, video-* skills, and Official Blender MCP" \
+  node -e "import('${REPO_ROOT}/packages/catalogue/index.mjs').then(m => {
+    const c = m.loadCatalogue();
+    const ids = new Set(c.skills.skills.map(s => s.id));
+    for (const req of ['video-orchestrator', 'procedural-blender-animation', 'three-d-modeling', 'three-d-rigging', 'three-d-body-animation', 'three-d-hands-contacts', 'three-d-staging', 'three-d-mise-en-scene', 'three-d-lookdev', 'three-d-quality-review', 'three-d-finishing', 'gpt-3d-skill']) {
+      if (!ids.has(req)) process.exit(1);
+    }
+    const bmcp = c.mcp.servers.find(s => s.id === 'blender-mcp');
+    if (!bmcp || bmcp.repository !== 'https://projects.blender.org/lab/blender_mcp') process.exit(1);
+  })"
+assert_ok "install.sh --category animation --dry-run succeeds" \
+  "${REPO_ROOT}/scripts/install.sh" --category animation --dry-run --project-dir "${TMP_DIR}/proj_anim_dry"
+assert_ok "./creator-kit install --skill gpt-3d-skill --dry-run succeeds" \
+  "${REPO_ROOT}/creator-kit" install --skill gpt-3d-skill --dry-run --project-dir "${TMP_DIR}/proj_anim_dry"
+
+# Isolated offline git-clone fixture test (verifies .git strip, SKILL.md router generation, verify, update, uninstall)
+mkdir -p "${TMP_DIR}/git_skill_fixture/skills" "${TMP_DIR}/git_skill_fixture/templates"
+echo "# Sub Skill" > "${TMP_DIR}/git_skill_fixture/skills/modeling.md"
+echo "# Template" > "${TMP_DIR}/git_skill_fixture/templates/viewer.md"
+cat > "${TMP_DIR}/git_skill_fixture/skills/router_entry.md" <<'MD'
+# Router Entry
+Use [modeling](modeling.md) and [viewer](../templates/viewer.md).
+MD
+git -C "${TMP_DIR}/git_skill_fixture" init -q
+git -C "${TMP_DIR}/git_skill_fixture" config user.email "test@example.com"
+git -C "${TMP_DIR}/git_skill_fixture" config user.name "Test"
+git -C "${TMP_DIR}/git_skill_fixture" add .
+git -C "${TMP_DIR}/git_skill_fixture" commit -q -m "fixture"
+cat > "${TMP_DIR}/git-clone-skills.json" <<JSON
+{
+  "schema_version": "1.0.0",
+  "skills": [
+    {
+      "id": "demo-git-skill",
+      "name": "Demo Git Skill",
+      "category": "animation",
+      "status": "verified",
+      "repository": "file://${TMP_DIR}/git_skill_fixture",
+      "upstream_skill_slug": "router_entry",
+      "skill_md_path": "skills/router_entry.md",
+      "install_method": "git-clone",
+      "install_command_project": "git clone --depth 1 file://${TMP_DIR}/git_skill_fixture .agents/skills/demo-git-skill",
+      "install_command_global": "git clone --depth 1 file://${TMP_DIR}/git_skill_fixture ~/.gemini/config/skills/demo-git-skill",
+      "purpose": "Synthetic fixture for testing git-clone skill wrapping.",
+      "license": "MIT",
+      "dependencies": ["git"]
+    }
+  ]
+}
+JSON
+mkdir -p "${TMP_DIR}/proj_git_skill"
+assert_ok "./creator-kit install installs git-clone skill cleanly" \
+  env CREATOR_KIT_CATALOG_SKILLS="${TMP_DIR}/git-clone-skills.json" \
+  "${REPO_ROOT}/creator-kit" install --skill demo-git-skill --project-dir "${TMP_DIR}/proj_git_skill"
+assert_ok "git-clone skill stripped .git directory" \
+  test ! -d "${TMP_DIR}/proj_git_skill/.agents/skills/demo-git-skill/.git"
+assert_ok "git-clone skill generated root SKILL.md with frontmatter and rewritten links" \
+  bash -c 'grep -q "^name: demo-git-skill" "$1" && grep -q "skills/modeling.md" "$1" && grep -q "templates/viewer.md" "$1"' _ "${TMP_DIR}/proj_git_skill/.agents/skills/demo-git-skill/SKILL.md"
+assert_ok "./creator-kit verify passes on installed git-clone skill" \
+  "${REPO_ROOT}/creator-kit" verify --project-dir "${TMP_DIR}/proj_git_skill"
+assert_ok "install.sh installs git-clone skill cleanly (--force)" \
+  env CREATOR_KIT_CATALOG_SKILLS="${TMP_DIR}/git-clone-skills.json" \
+  "${REPO_ROOT}/scripts/install.sh" --skill demo-git-skill --force --project-dir "${TMP_DIR}/proj_git_skill"
+assert_ok "./creator-kit uninstall removes git-clone skill cleanly" \
+  "${REPO_ROOT}/creator-kit" uninstall --skill demo-git-skill --project-dir "${TMP_DIR}/proj_git_skill"
+
+echo ""
+echo "=== Test Summary: PASS=${PASS}, FAIL=${FAIL} ==="
+if [ "${FAIL}" -gt 0 ]; then
+  exit 1
+fi

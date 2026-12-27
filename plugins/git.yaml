@@ -1,0 +1,10 @@
+name: Git
+type: vcs
+description: "Git version control system"
+install:
+  mac: "brew install git"
+  windows: "winget install -e --id Git.Git"
+  linux: "sudo apt update && sudo apt install -y git"
+commands:
+  run: "git"
+  version: "git --version"

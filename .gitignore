@@ -1,0 +1,42 @@
+# Dependencies & package manager caches
+node_modules/
+.npm/
+
+# Next.js & TypeScript build artifacts
+apps/web/.next/
+apps/web/out/
+apps/web/next-env.d.ts
+*.tsbuildinfo
+
+# Vercel deployment state
+.vercel/
+
+# OS & editor stray files
+.DS_Store
+**/.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+failed_installs.log
+.tmp/
+creatorkit-studio
+
+# Local environment files (never commit real secrets)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Locally installed third-party agent skills & runtime lockfiles
+# NOTE: .agents/skills/video-* are core Creator Kit skills and MUST stay tracked in git.
+.agent/
+.claude/
+.opencode/
+.impeccable/
+skills-lock.json
+.agents/skills/.creator-kit-manifest.json
+.agents/skills/.buildkre-manifest.json

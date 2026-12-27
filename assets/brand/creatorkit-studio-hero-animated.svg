@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" fill="none" role="img" aria-label="CreatorKit Studio Animated Banner">
+  <title>CreatorKit Studio</title>
+  <defs>
+    <pattern id="ck-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#EEECE4" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="ck-bg" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171916"/>
+      <stop offset="55%" stop-color="#1D201C"/>
+      <stop offset="100%" stop-color="#131512"/>
+    </linearGradient>
+    <linearGradient id="ck-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#B65E40"/>
+      <stop offset="38%" stop-color="#C3A66B"/>
+      <stop offset="72%" stop-color="#64745D"/>
+      <stop offset="100%" stop-color="#82969A"/>
+    </linearGradient>
+    <clipPath id="ck-timeline-clip">
+      <rect x="328" y="244" width="560" height="8" rx="4"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    .bracket {
+      stroke-dasharray: 150;
+      stroke-dashoffset: 150;
+      animation: drawStroke 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .arc {
+      stroke-dasharray: 640;
+      stroke-dashoffset: 640;
+      animation: drawStroke 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+    }
+    .prism {
+      opacity: 0;
+      animation: fadeSlide 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards, prismFloat 5s ease-in-out 1.2s infinite;
+    }
+    .tally-pulse {
+      transform-origin: 364px 148px;
+      animation: pulseRing 2.6s ease-out infinite;
+    }
+    .title-reveal {
+      opacity: 0;
+      animation: fadeSlide 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+    }
+    .sub-reveal {
+      opacity: 0;
+      animation: fadeSlide 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+    }
+    .playhead {
+      animation: sweepPlayhead 7s ease-in-out infinite;
+    }
+    .bar-fill {
+      transform-origin: 328px 248px;
+      animation: sweepBar 7s ease-in-out infinite;
+    }
+    .rec-dot {
+      animation: blinkRec 2.6s ease-in-out infinite;
+    }
+    @keyframes drawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes prismFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.8); opacity: 0.8; }
+      75% { transform: scale(1.7); opacity: 0; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    @keyframes sweepPlayhead {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(540px); }
+    }
+    @keyframes sweepBar {
+      0%, 100% { transform: scaleX(0.18); }
+      50% { transform: scaleX(1); }
+    }
+    @keyframes blinkRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bracket, .arc { stroke-dashoffset: 0; animation: none; }
+      .prism, .title-reveal, .sub-reveal { opacity: 1; animation: none; }
+      .tally-pulse, .playhead, .bar-fill, .rec-dot { animation: none; }
+    }
+  </style>
+
+  <rect width="1200" height="320" rx="20" fill="url(#ck-bg)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#ck-grid)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="19" stroke="#EEECE4" stroke-opacity="0.14" stroke-width="2"/>
+
+  <!-- Viewfinder registration corners -->
+  <path d="M28 52V28H52" stroke="#EEECE4" stroke-opacity="0.32" stroke-width="2"/>
+  <path d="M1148 28H1172V52" stroke="#EEECE4" stroke-opacity="0.32" stroke-width="2"/>
+  <path d="M1172 268V292H1148" stroke="#EEECE4" stroke-opacity="0.32" stroke-width="2"/>
+  <path d="M52 292H28V268" stroke="#EEECE4" stroke-opacity="0.32" stroke-width="2"/>
+
+  <!-- Animated Architectural Emblem -->
+  <g transform="translate(88, 60) scale(0.39)">
+    <rect x="24" y="24" width="464" height="464" rx="88" fill="#1F221D" stroke="#EEECE4" stroke-opacity="0.16" stroke-width="4"/>
+    <g class="bracket">
+      <path d="M96 164V112C96 103.163 103.163 96 112 96H164" stroke="#EEECE4" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M348 96H400C408.837 96 416 103.163 416 112V164" stroke="#EEECE4" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M416 348V400C416 408.837 408.837 416 400 416H348" stroke="#EEECE4" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M164 416H112C103.163 416 96 408.837 96 400V348" stroke="#EEECE4" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <path class="arc" d="M332 152C309.5 134 281 124 250 124C177.098 124 118 183.098 118 256C118 328.902 177.098 388 250 388C281 388 309.5 378 332 360" stroke="#82969A" stroke-width="15" stroke-linecap="round"/>
+    <g class="prism">
+      <path d="M222 184L344 256L222 328V184Z" fill="#EEECE4"/>
+      <path d="M222 184L283 256L222 328V184Z" fill="#D5D0C4"/>
+    </g>
+    <circle class="tally-pulse" cx="364" cy="148" r="24" stroke="#B65E40" stroke-width="5"/>
+    <circle cx="364" cy="148" r="19" fill="#B65E40"/>
+  </g>
+
+  <!-- Eyebrow + Live Tally -->
+  <circle class="rec-dot" cx="334" cy="101" r="4.5" fill="#B65E40"/>
+  <text x="348" y="106" fill="#A5A69A" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="3">CREATOR STUDIO · VIDEO · SKILLS · PLUGINS · STACK</text>
+
+  <!-- Main Wordmark -->
+  <text class="title-reveal" x="326" y="176" fill="#EEECE4" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="68" font-weight="700" letter-spacing="-2.4">CreatorKit Studio</text>
+  <text class="sub-reveal" x="328" y="216" fill="#D5D0C4" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" letter-spacing="0.2">Checkpoint-driven video production, 39 agent skills, cross-platform tool plugins &amp; dev stack.</text>
+
+  <!-- Animated Studio Timeline Scrubber -->
+  <rect x="328" y="246" width="560" height="4" rx="2" fill="#EEECE4" fill-opacity="0.14"/>
+  <g clip-path="url(#ck-timeline-clip)">
+    <rect class="bar-fill" x="328" y="246" width="560" height="4" rx="2" fill="url(#ck-bar)"/>
+  </g>
+  <g class="playhead">
+    <circle cx="338" cy="248" r="5.5" fill="#B65E40"/>
+    <circle cx="338" cy="248" r="2" fill="#EEECE4"/>
+  </g>
+
+  <!-- Right Spec Readout -->
+  <text x="1120" y="253" text-anchor="end" fill="#A5A69A" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="1.4">39 SKILLS · 13 PLUGINS · MIT</text>
+</svg>

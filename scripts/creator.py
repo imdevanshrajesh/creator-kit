@@ -26,7 +26,7 @@ COMMANDS = {
 
 def print_help():
     print("""
-CREATOR KIT — VIDEO PRODUCTION CLI
+CREATORKIT STUDIO — VIDEO PRODUCTION & STACK CLI
 ========================================
 
 PROJECTS
@@ -67,6 +67,16 @@ SYSTEM
   creator-kit config check
   creator-kit config show
   creator-kit help
+
+STACK, SKILLS & TOOL PLUGINS
+  creator-kit stack                  Launch interactive CreatorKit Studio menu
+  creator-kit install --all          Install verified CreatorKit Studio skills
+  creator-kit verify                 Verify dependencies, catalogs & skills
+  creator-kit update                 Update managed skills
+  creator-kit uninstall --skill ID   Remove a managed skill
+  creator-kit plugin list            List all 13 cross-platform YAML tool plugins
+  creator-kit plugin run TOOL CMD    Run a command from a tool plugin
+  creator-kit docker-sandbox status  Inspect Docker Sandboxes (sbx)
 
 Use --help after a command for its available options.
 ========================================

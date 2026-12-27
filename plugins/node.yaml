@@ -1,0 +1,10 @@
+name: NodeJS
+type: runtime
+description: "Node.js runtime and npm"
+install:
+  mac: "brew install node"
+  windows: "winget install -e --id OpenJS.NodeJS"
+  linux: "sudo apt update && sudo apt install -y nodejs npm"
+commands:
+  run: "node"
+  version: "node --version"

@@ -1,0 +1,10 @@
+name: Ollama
+type: ai
+description: "Ollama local AI model runner"
+install:
+  mac: "brew install ollama/tap/ollama"
+  windows: "winget install -e --id Ollama.Ollama"
+  linux: "curl -fsSL https://ollama.com/install.sh | sh"
+commands:
+  run: "ollama"
+  version: "ollama --version"

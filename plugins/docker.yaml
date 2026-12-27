@@ -1,0 +1,10 @@
+name: Docker
+type: container
+description: "Install Docker Engine and CLI"
+install:
+  mac: "brew install --cask docker"
+  windows: "winget install -e --id Docker.DockerDesktop"
+  linux: "sudo apt update && sudo apt install -y docker.io docker-compose"
+commands:
+  run: "docker"
+  version: "docker --version"

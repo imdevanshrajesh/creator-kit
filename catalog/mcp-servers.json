@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "last_verified": "2026-12-21",
+  "note": "Model Context Protocol (MCP) servers are configured in Antigravity mcp_config.json, NOT installed into skills directories.",
+  "antigravity_config_paths": {
+    "project": ".agents/mcp_config.json",
+    "global": "~/.gemini/config/mcp_config.json"
+  },
+  "servers": [
+    {
+      "id": "chrome-devtools-mcp",
+      "catalog_number": 20,
+      "name": "Chrome DevTools MCP",
+      "category": "browser",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "license": "BSD-3-Clause (changed in v1.17.0)",
+      "latest_version": "v1.17.0 (2026-12-17)",
+      "dependencies": [
+        "node>=20",
+        "npx",
+        "Google Chrome or Chrome for Testing"
+      ],
+      "antigravity_support": "pre-bundled-and-configurable",
+      "antigravity_note": "Pre-bundled in Antigravity 2.0 via /browser; can also be explicitly configured in mcp_config.json.",
+      "mcp_config": {
+        "chrome-devtools": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "chrome-devtools-mcp@latest",
+            "--no-usage-statistics"
+          ]
+        }
+      },
+      "security_notes": "Grants full browser read/inspect/modify access. Never attach to a personal browser profile with active authenticated sessions. Pass --no-usage-statistics (and optionally --no-performance-crux) to disable default Google telemetry."
+    },
+    {
+      "id": "playwright-mcp",
+      "catalog_number": null,
+      "name": "Playwright MCP (Optional Companion)",
+      "category": "browser",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://github.com/microsoft/playwright-mcp",
+      "license": "Apache-2.0",
+      "latest_version": "0.0.87 (2026-12-11; also bundled in playwright >=v1.62.0 as 'npx playwright mcp')",
+      "dependencies": [
+        "node>=20",
+        "npx"
+      ],
+      "antigravity_support": "configurable",
+      "mcp_config": {
+        "playwright": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "@playwright/mcp@latest"
+          ]
+        }
+      },
+      "security_notes": "Exposes 25 default tools (~4.6k tokens of definitions). Use isolated browser contexts, never personal authenticated profiles."
+    },
+    {
+      "id": "blender-mcp",
+      "catalog_number": null,
+      "name": "Official Blender MCP (Blender Lab)",
+      "category": "3d-animation",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://projects.blender.org/lab/blender_mcp",
+      "official_docs": "https://www.blender.org/lab/mcp-server/",
+      "license": "GPL-3.0-or-later",
+      "latest_version": "v1.0.2 (MCP server) / v1.0.0 (Blender Add-on, Blender >=5.1.0)",
+      "dependencies": [
+        "uv / uvx",
+        "Python >=3.10",
+        "Blender >=5.1.0"
+      ],
+      "antigravity_support": "configurable",
+      "antigravity_note": "Official Blender Lab MCP server (projects.blender.org/lab/blender_mcp) for Blender >=5.1.0; launches via uvx over stdio and connects to the Blender MCP add-on on localhost:9876.",
+      "supported_agents": ["antigravity", "claude-code", "codex", "opencode"],
+      "setup_steps": [
+        "Install uv (macOS/Linux: curl -LsSf https://astral.sh/uv/install.sh | sh, Windows: irm https://astral.sh/uv/install.ps1 | iex).",
+        "In Blender (>=5.1.0), enable Allow Online Access under Preferences -> System, then open Edit -> Preferences -> Get Extensions, add the Blender Lab repository (https://lab.blender.org/), install the official 'MCP' add-on, enable Auto Start, and start the MCP Server (localhost:9876).",
+        "Add the blender mcp_config.json snippet below into .agents/mcp_config.json (project) or ~/.gemini/config/mcp_config.json (global) and restart your agent."
+      ],
+      "mcp_config": {
+        "blender": {
+          "command": "uvx",
+          "args": [
+            "--from",
+            "git+https://projects.blender.org/lab/blender_mcp.git#subdirectory=mcp",
+            "blender-mcp"
+          ]
+        }
+      },
+      "security_notes": "Connects over local TCP socket (localhost:9876) and executes Python inside Blender (execute_blender_code). Only enable in trusted scenes and projects. Optional BLENDER_MCP_HOST / BLENDER_MCP_PORT env vars customize the socket."
+    }
+  ]
+}

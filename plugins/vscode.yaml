@@ -1,0 +1,10 @@
+name: VSCode
+type: editor
+description: "Visual Studio Code Editor"
+install:
+  mac: "brew install --cask visual-studio-code"
+  windows: "winget install -e --id Microsoft.VisualStudioCode"
+  linux: "sudo apt update && sudo apt install -y code"
+commands:
+  run: "code"
+  version: "code --version"

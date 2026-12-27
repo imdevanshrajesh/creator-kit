@@ -1,7 +1,17 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DEFAULT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CREATOR_KIT_ROOT="${CREATOR_KIT_ROOT:-$DEFAULT_ROOT}"
+
+case "${1:-}" in
+  stack)
+    shift
+    exec "$CREATOR_KIT_ROOT/creator-kit" "$@"
+    ;;
+  install|verify|update|uninstall|docker-sandbox|plugin|plugins|self-update|self-uninstall|--dry-run)
+    exec "$CREATOR_KIT_ROOT/creator-kit" "$@"
+    ;;
+esac
 
 exec python3 "$CREATOR_KIT_ROOT/scripts/creator.py" "$@"

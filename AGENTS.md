@@ -1,8 +1,8 @@
-# Creator Kit — Agent Instructions
+# CreatorKit Studio — Agent Instructions
 
 ## 1. Project Identity
 
-This repository is **Creator Kit** — a universal, checkpoint-driven video production pipeline for educational, technical, and explainer videos, from research through final editing and archiving.
+This repository is **CreatorKit Studio** — a unified, checkpoint-driven video production pipeline, AI developer skill stack, and cross-platform system tool plugin manager.
 
 The user is the final decision-maker. The agent is a production assistant.
 
@@ -40,6 +40,23 @@ python3 scripts/creator.py archive archive PROJECT_ID
 ```
 
 For command-specific options, inspect the relevant script or its help output.
+
+### Developer Stack, Tool Plugins, Skills & Website Commands
+
+CreatorKit Studio also bundles a cross-platform skills/stack & tool-plugin CLI (`./creator-kit`), a Go plugin CLI (`cmd/`, `plugins/*.yaml`), validated catalogs (`catalog/*.json`), shared workspace packages (`packages/*`), local security scripts (`tools/security/`), engineering workflows (`workflows/`), and a Vercel-ready companion Next.js site (`apps/web/`):
+
+```bash
+./creator-kit                                 # Interactive CreatorKit Studio menu
+./creator-kit install --all --dry-run         # Preview installing verified skills
+./creator-kit verify                          # Validate host deps, catalogs & skills
+./creator-kit plugin list                     # List all 13 YAML system tool plugins
+./creator-kit plugin run git version          # Run a plugin command
+./creator-kit docker-sandbox status           # Check Docker Sandboxes (sbx)
+npm run validate:catalogue                    # Validate all 5 JSON catalogs
+npm run dev                                   # Run companion Next.js site (apps/web)
+npm run build                                 # Production Next.js build
+./tests/run_tests.sh                          # Run isolated automated test suite
+```
 
 Use the Python interpreter through `sys.executable` when writing Python automation that invokes other Creator Kit scripts.
 
