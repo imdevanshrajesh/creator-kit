@@ -122,11 +122,11 @@
 
   <!-- Eyebrow + Live Tally -->
   <circle class="rec-dot" cx="334" cy="101" r="4.5" fill="#B65E40"/>
-  <text x="348" y="106" fill="#A5A69A" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="3">CREATOR STUDIO · VIDEO · SKILLS · PLUGINS · STACK</text>
+  <text x="348" y="106" fill="#A5A69A" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="3">CREATOR STUDIO · AI APP SUPPORT · SKILLS · PLUGINS · MCP</text>
 
   <!-- Main Wordmark -->
   <text class="title-reveal" x="326" y="176" fill="#EEECE4" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="68" font-weight="700" letter-spacing="-2.4">CreatorKit Studio</text>
-  <text class="sub-reveal" x="328" y="216" fill="#D5D0C4" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" letter-spacing="0.2">Checkpoint-driven video production, 39 agent skills, cross-platform tool plugins &amp; dev stack.</text>
+  <text class="sub-reveal" x="328" y="216" fill="#D5D0C4" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" letter-spacing="0.2">AI support for creator &amp; developer apps · 39 agent skills · 13 tool plugins · MCP &amp; dev stack.</text>
 
   <!-- Animated Studio Timeline Scrubber -->
   <rect x="328" y="246" width="560" height="4" rx="2" fill="#EEECE4" fill-opacity="0.14"/>
