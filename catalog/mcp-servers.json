@@ -97,6 +97,40 @@
         }
       },
       "security_notes": "Connects over local TCP socket (localhost:9876) and executes Python inside Blender (execute_blender_code). Only enable in trusted scenes and projects. Optional BLENDER_MCP_HOST / BLENDER_MCP_PORT env vars customize the socket."
+    },
+    {
+      "id": "awwwards-mcp",
+      "catalog_number": null,
+      "name": "Awwwards MCP",
+      "category": "design",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://github.com/INSANE0777/Awwwards-mcp",
+      "license": "MIT",
+      "latest_version": "latest (npx awwwards-mcp)",
+      "dependencies": [
+        "node>=22.13",
+        "npx"
+      ],
+      "antigravity_support": "configurable",
+      "antigravity_note": "Free, open-source MCP server (no API key or Awwwards account required) that searches Awwwards sites, inspects screenshots, and extracts design DNA (color palettes, typography, layout structure, and motion). Companion skills: INSANE0777/awwwards-skills.",
+      "supported_agents": ["antigravity", "claude-code", "codex", "opencode"],
+      "setup_steps": [
+        "Ensure Node.js >= 22.13 is installed (node -v).",
+        "Run 'creator-kit mcp install awwwards-mcp --scope global' (or --scope project) to add the awwwards server to mcp_config.json, then restart your agent.",
+        "Optional companion skills (recreating layouts & scroll motion): npx skills add INSANE0777/awwwards-skills --copy -y",
+        "Optional live screenshots & motion capture: npm install -g awwwards-mcp playwright ffmpeg-static && npm exec --global -- playwright install chromium (then set mcp_config command to 'awwwards-mcp' directly instead of npx)."
+      ],
+      "mcp_config": {
+        "awwwards": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "awwwards-mcp"
+          ]
+        }
+      },
+      "security_notes": "Runs locally via Node.js/npx with no API key required. If enabling optional Playwright live capture on external URLs, avoid attaching to personal authenticated browser profiles."
     }
   ]
 }

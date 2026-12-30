@@ -57,6 +57,7 @@ Inside the TUI:
 - **`1`–`7`** jump between **Packs**, **Skills**, **Playbooks & Guide**, **MCPs**, **Tool Plugins & Security**, **Video Studio**, and **Doctor & Repair**
 - **`Space`** multi-select skills or whole packs · **`Enter`** open or install · **`/`** live search
 - **`a`** switch AI agent (`antigravity` · `codex` · `opencode` · `claude-code`) · **`s`** toggle `global` / `project` scope
+- **`U`** update CreatorKit Studio directly from GitHub (`git pull --ff-only` for clones, or refreshes `~/.creator-kit`)
 - **Doctor (`7`)** automatically catches and repairs broken installs, missing `SKILL.md` files, or symlinks
 
 > Prefer direct commands for scripts/CI? `creator-kit install --pack superpowers --agent antigravity --scope global` (see [CLI Reference](#direct-cli-commands)).
@@ -145,7 +146,8 @@ Manage everything from the **MCP** (`4`) and **Tools** (`5`) tabs inside `creato
   - `chrome-devtools-mcp` — Browser debugging & live DOM/network inspection
   - `playwright-mcp` — Browser automation & E2E verification
   - `blender-mcp` — Official Blender Lab MCP (`projects.blender.org/lab/blender_mcp`) for Blender `>= 5.1.0`
-  - Install in 1 command: `creator-kit mcp install blender-mcp --scope global`
+  - `awwwards-mcp` — Search Awwwards sites, inspect screenshots & extract design DNA (`INSANE0777/Awwwards-mcp`)
+  - Install in 1 command: `creator-kit mcp install awwwards-mcp --scope global`
 - **13 Cross-Platform Tool Plugins** ([`plugins/*.yaml`](plugins/)):
   - `curl`, `docker`, `ffmpeg`, `git`, `github-cli`, `java`, `node`, `obsidian`, `ollama`, `postman`, `python`, `vim`, `vscode`
   - Run via Node.js (`creator-kit plugin list`) or native Go CLI (`go build -o creatorkit-studio .`)
@@ -159,8 +161,11 @@ Manage everything from the **MCP** (`4`) and **Tools** (`5`) tabs inside `creato
 
 ```bash
 creator-kit                                          # Launch interactive TUI
+creator-kit upgrade                                  # Update CreatorKit Studio from GitHub (alias: self-update)
+creator-kit upgrade --check                          # Check if GitHub has newer commits without modifying files
 creator-kit install --pack superpowers --scope global
 creator-kit install --skill humanizer,archify --scope global
+creator-kit update --scope global                    # Update installed CreatorKit-managed skills
 creator-kit verify --scope global                    # Audit catalogs, deps & SKILL.md files
 creator-kit repair --scope global                    # Auto-fix symlinks or missing SKILL.md copies
 creator-kit mcp install chrome-devtools-mcp --scope global

@@ -14,6 +14,33 @@ export function commandExists(bin) {
   return Boolean(commandPath(bin));
 }
 
+export function commandExistsFast(bin) {
+  if (!bin) return false;
+  if (process.platform === "win32") {
+    return commandExists(bin);
+  }
+  const hasSlash = bin.includes("/");
+  if (hasSlash) {
+    try {
+      fs.accessSync(bin, fs.constants.X_OK);
+      return !fs.statSync(bin).isDirectory();
+    } catch {
+      return false;
+    }
+  }
+  const pathDirs = (process.env.PATH || "").split(path.delimiter).filter(Boolean);
+  for (const dir of pathDirs) {
+    const candidate = path.join(dir, bin);
+    try {
+      fs.accessSync(candidate, fs.constants.X_OK);
+      if (!fs.statSync(candidate).isDirectory()) return true;
+    } catch {
+      // continue scanning PATH
+    }
+  }
+  return false;
+}
+
 export function manifestPath(skillsDir) {
   return path.join(skillsDir, ".creator-kit-manifest.json");
 }
@@ -71,7 +98,7 @@ export function listManagedSkills(skillsDir) {
   return Object.keys(loadManifest(skillsDir).installed_skills).sort();
 }
 
-export function checkSkillState(skillsDir, skillId, legacyDir = null) {
+export function checkSkillState(skillsDir, skillId, legacyDir = null, manifest = null) {
   const destDir = path.join(skillsDir, skillId);
   const skillMd = path.join(destDir, "SKILL.md");
   const nestedMd = path.join(destDir, skillId, "SKILL.md");
@@ -79,7 +106,7 @@ export function checkSkillState(skillsDir, skillId, legacyDir = null) {
 
   let isSymlink = false;
   try {
-    isSymlink = fs.existsSync(destDir) && fs.lstatSync(destDir).isSymbolicLink();
+    isSymlink = fs.lstatSync(destDir).isSymbolicLink();
   } catch {
     isSymlink = false;
   }
@@ -89,7 +116,10 @@ export function checkSkillState(skillsDir, skillId, legacyDir = null) {
   }
   if (fs.existsSync(nestedMd)) return "double-nested";
   if (legMd && fs.existsSync(legMd)) return "legacy-only";
-  if (isManagedSkill(skillsDir, skillId)) return "missing-files";
+  const managed = manifest
+    ? Object.prototype.hasOwnProperty.call(manifest.installed_skills || {}, skillId)
+    : isManagedSkill(skillsDir, skillId);
+  if (managed) return "missing-files";
   return "not-installed";
 }
 
@@ -221,4 +251,57 @@ export function checkDependencies(deps = []) {
     }
   }
   return missing;
+}
+
+export function getCreatorKitInfo(repoRoot) {
+  let version = "3.0.0";
+  try {
+    const pkgPath = path.join(repoRoot, "package.json");
+    if (fs.existsSync(pkgPath)) {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      if (pkg?.version) version = String(pkg.version);
+    }
+  } catch {
+    // ignore malformed package.json
+  }
+
+  const gitDir = path.join(repoRoot, ".git");
+  if (fs.existsSync(gitDir)) {
+    let ref = "main";
+    let commit = "";
+    try {
+      const head = fs.readFileSync(path.join(gitDir, "HEAD"), "utf8").trim();
+      if (head.startsWith("ref: ")) {
+        const refPath = head.slice(5).trim();
+        ref = refPath.replace(/^refs\/heads\//, "");
+        const fullRefPath = path.join(gitDir, refPath);
+        if (fs.existsSync(fullRefPath)) {
+          commit = fs.readFileSync(fullRefPath, "utf8").trim().slice(0, 7);
+        }
+      } else {
+        commit = head.slice(0, 7);
+      }
+    } catch {
+      // ignore git head read errors
+    }
+    return { version, installType: "git", ref, commit, updatedAt: "" };
+  }
+
+  const metaPath = path.join(repoRoot, ".creator-kit-meta.json");
+  if (fs.existsSync(metaPath)) {
+    try {
+      const meta = JSON.parse(fs.readFileSync(metaPath, "utf8"));
+      return {
+        version: meta.version || version,
+        installType: "standalone",
+        ref: meta.ref || "main",
+        commit: meta.commit || "",
+        updatedAt: meta.updated_at || "",
+      };
+    } catch {
+      // ignore malformed meta
+    }
+  }
+
+  return { version, installType: "standalone", ref: "main", commit: "", updatedAt: "" };
 }

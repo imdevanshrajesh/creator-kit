@@ -114,7 +114,7 @@ copy_runtime_only() {
   local src="$1"
   local dst="$2"
   mkdir -p "${dst}"
-  for item in creator-kit creator-kit.cmd creator-kit.ps1 LICENSE THIRD_PARTY_NOTICES.md assets bin catalog config docs mcp packages plugins scripts skills templates workflows; do
+  for item in creator-kit creator-kit.cmd creator-kit.ps1 package.json LICENSE THIRD_PARTY_NOTICES.md assets bin catalog config docs mcp packages plugins scripts skills templates workflows; do
     if [ -e "${src}/${item}" ]; then
       cp -R "${src}/${item}" "${dst}/${item}"
     fi
@@ -125,12 +125,18 @@ copy_runtime_only() {
   fi
 }
 
+INSTALL_COMMIT="archive"
 if [ -n "${LOCAL_SOURCE}" ]; then
   if [ ! -d "${LOCAL_SOURCE}/catalog" ] || [ ! -d "${LOCAL_SOURCE}/scripts" ]; then
     log_err "Invalid local source '${LOCAL_SOURCE}': missing catalog/ or scripts/."
     exit 1
   fi
   log_info "Installing Creator Kit CLI from local source (${LOCAL_SOURCE})..."
+  if [ -d "${LOCAL_SOURCE}/.git" ] && command -v git >/dev/null 2>&1; then
+    INSTALL_COMMIT="$(git -C "${LOCAL_SOURCE}" rev-parse --short HEAD 2>/dev/null || echo "local")"
+  else
+    INSTALL_COMMIT="local"
+  fi
   copy_runtime_only "${LOCAL_SOURCE}" "${STAGE_DIR}"
 elif command -v git >/dev/null 2>&1; then
   log_info "Fetching Creator Kit CLI & TUI (${REPO_SLUG}@${REF})..."
@@ -139,6 +145,7 @@ elif command -v git >/dev/null 2>&1; then
     cd "${TMP_WORK}/repo"
     git sparse-checkout set --cone .agents/skills assets bin catalog config docs mcp packages plugins scripts skills templates workflows >/dev/null 2>&1 || true
   )
+  INSTALL_COMMIT="$(git -C "${TMP_WORK}/repo" rev-parse --short HEAD 2>/dev/null || echo "git")"
   copy_runtime_only "${TMP_WORK}/repo" "${STAGE_DIR}"
 elif command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
   log_info "Downloading Creator Kit CLI archive (${REPO_SLUG}@${REF})..."
@@ -151,6 +158,16 @@ else
   log_err "Either 'git' or 'curl' + 'tar' is required to download Creator Kit."
   exit 1
 fi
+
+UPDATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo "")"
+cat > "${STAGE_DIR}/.creator-kit-meta.json" <<EOF
+{
+  "repo": "${REPO_SLUG}",
+  "ref": "${REF}",
+  "commit": "${INSTALL_COMMIT}",
+  "updated_at": "${UPDATED_AT}"
+}
+EOF
 
 rm -rf "${INSTALL_DIR}"
 mkdir -p "$(dirname "${INSTALL_DIR}")"

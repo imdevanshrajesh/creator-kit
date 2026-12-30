@@ -17,7 +17,16 @@ curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/in
 irm https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.ps1 | iex
 ```
 
-Once installed, run `creator-kit` from any project directory to open the interactive TUI (`creator-kit self-update` refreshes it later).
+Once installed, run `creator-kit` from any project directory to open the interactive TUI.
+
+To update CreatorKit Studio itself from GitHub later without re-installing:
+
+```bash
+creator-kit upgrade           # or: creator-kit self-update / creator-kit update --self
+creator-kit upgrade --check   # check GitHub for updates without modifying files
+```
+
+You can also press **`U`** anywhere inside the `creator-kit` TUI (or select **Update CreatorKit Studio** in Home / Doctor). For git clones, it runs `git pull --ff-only`; for standalone `~/.creator-kit` installs, it refreshes the runtime from GitHub.
 
 ## Interactive Launcher (`creator-kit` / `./creator-kit`)
 

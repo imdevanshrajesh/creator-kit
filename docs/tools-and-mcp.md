@@ -37,6 +37,7 @@ Run local security audits via [`tools/security/`](../tools/security/):
 | **Chrome DevTools MCP** | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | `BSD-3-Clause` | [`mcp/browser/mcp_config.example.json`](../mcp/browser/mcp_config.example.json) |
 | **Playwright MCP** | [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | `Apache-2.0` | [`catalog/mcp-servers.json`](../catalog/mcp-servers.json) |
 | **Official Blender MCP** | [lab/blender_mcp](https://projects.blender.org/lab/blender_mcp) | `GPL-3.0-or-later` | [`mcp/3d-animation/mcp_config.example.json`](../mcp/3d-animation/mcp_config.example.json) |
+| **Awwwards MCP** | [INSANE0777/Awwwards-mcp](https://github.com/INSANE0777/Awwwards-mcp) | `MIT` | [`mcp/design/mcp_config.example.json`](../mcp/design/mcp_config.example.json) |
 
 > Never attach browser MCP servers to a personal browser profile with active authenticated sessions.
 

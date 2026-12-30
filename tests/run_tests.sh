@@ -306,7 +306,29 @@ assert_ok "root install.sh installs standalone CLI runtime into isolated home" \
 assert_ok "standalone install excludes apps/web" \
   test ! -d "${TMP_DIR}/ck_home/apps"
 assert_ok "standalone install includes catalog, packages, and video skills" \
-  test -f "${TMP_DIR}/ck_home/catalog/skills.json" -a -f "${TMP_DIR}/ck_home/packages/catalogue/index.mjs" -a -f "${TMP_DIR}/ck_home/.agents/skills/video-orchestrator/SKILL.md"
+  test -f "${TMP_DIR}/ck_home/catalog/skills.json" -a -f "${TMP_DIR}/ck_home/packages/catalogue/index.mjs" -a -f "${TMP_DIR}/ck_home/.agents/skills/video-orchestrator/SKILL.md" -a -f "${TMP_DIR}/ck_home/.creator-kit-meta.json" -a -f "${TMP_DIR}/ck_home/package.json"
+assert_ok "upgrade / self-update --help, --dry-run, and update --self --dry-run succeed" \
+  bash -c '"$1/creator-kit" upgrade --help >/dev/null && "$1/creator-kit" upgrade --dry-run >/dev/null && "$1/creator-kit" update --self --dry-run >/dev/null && CREATOR_KIT_SELF_ROOT="$2" "$1/creator-kit" self-update --dry-run >/dev/null' _ "${REPO_ROOT}" "${TMP_DIR}/ck_home"
+
+# Isolated git-clone self-update check (verifies --check and git pull --ff-only without network)
+git init --bare -q "${TMP_DIR}/ck_remote.git"
+git -C "${TMP_DIR}" clone -q "${TMP_DIR}/ck_remote.git" ck_seed
+git -C "${TMP_DIR}/ck_seed" config user.email "test@example.com"
+git -C "${TMP_DIR}/ck_seed" config user.name "Test"
+echo '{"name":"creator-kit","version":"3.0.0"}' > "${TMP_DIR}/ck_seed/package.json"
+git -C "${TMP_DIR}/ck_seed" add package.json
+git -C "${TMP_DIR}/ck_seed" commit -q -m "initial"
+git -C "${TMP_DIR}/ck_seed" branch -M main
+git -C "${TMP_DIR}/ck_seed" push -q -u origin main
+git -C "${TMP_DIR}" clone -q "${TMP_DIR}/ck_remote.git" ck_local_clone
+echo "v2" > "${TMP_DIR}/ck_seed/CHANGELOG.md"
+git -C "${TMP_DIR}/ck_seed" add CHANGELOG.md
+git -C "${TMP_DIR}/ck_seed" commit -q -m "upstream update"
+git -C "${TMP_DIR}/ck_seed" push -q origin main
+assert_ok "creator-kit upgrade --check detects remote update on git clone" \
+  bash -c 'CREATOR_KIT_SELF_ROOT="$2" "$1/creator-kit" upgrade --check | grep -q "Update available"' _ "${REPO_ROOT}" "${TMP_DIR}/ck_local_clone"
+assert_ok "creator-kit upgrade pulls fast-forward update on git clone" \
+  bash -c 'CREATOR_KIT_SELF_ROOT="$2" "$1/creator-kit" upgrade >/dev/null && test -f "$2/CHANGELOG.md"' _ "${REPO_ROOT}" "${TMP_DIR}/ck_local_clone"
 mkdir -p "${TMP_DIR}/external_user_project"
 assert_ok "standalone creator-kit shim installs custom skill into separate user project" \
   bash -c 'cd "$1" && "$2/creator-kit" install --skill creator-kit-project-documentation --agent antigravity --scope project' _ "${TMP_DIR}/external_user_project" "${TMP_DIR}/ck_bin"
@@ -326,6 +348,8 @@ assert_ok "catalog includes all 10 requested packs, video-* skills, Blender 3D s
     }
     const bmcp = c.mcp.servers.find(s => s.id === 'blender-mcp');
     if (!bmcp || bmcp.repository !== 'https://projects.blender.org/lab/blender_mcp') process.exit(1);
+    const amcp = c.mcp.servers.find(s => s.id === 'awwwards-mcp');
+    if (!amcp || amcp.repository !== 'https://github.com/INSANE0777/Awwwards-mcp' || !amcp.mcp_config?.awwwards) process.exit(1);
   })"
 assert_ok "./creator-kit install --pack superpowers --dry-run succeeds" \
   "${REPO_ROOT}/creator-kit" install --pack superpowers --dry-run --project-dir "${TMP_DIR}/proj_pack_dry"
@@ -333,8 +357,10 @@ assert_ok "./creator-kit install --pack marketingskills --dry-run succeeds" \
   "${REPO_ROOT}/creator-kit" install --pack marketingskills --dry-run --project-dir "${TMP_DIR}/proj_pack_dry"
 assert_ok "./scripts/install.sh --pack documentation --project-dir succeeds" \
   "${REPO_ROOT}/scripts/install.sh" --pack documentation --project-dir "${TMP_DIR}/proj_pack_doc"
-assert_ok "mcp list and mcp install (isolated project) succeed" \
-  bash -c '"$1/creator-kit" mcp list && "$1/creator-kit" mcp install blender-mcp --scope project --project-dir "$2" && grep -q "\"blender\"" "$2/.agents/mcp_config.json"' _ "${REPO_ROOT}" "${TMP_DIR}/proj_pack_doc"
+assert_ok "mcp list and mcp install (blender-mcp & awwwards-mcp) succeed" \
+  bash -c '"$1/creator-kit" mcp list && "$1/creator-kit" mcp install blender-mcp --scope project --project-dir "$2" && "$1/creator-kit" mcp install awwwards-mcp --scope project --project-dir "$2" && grep -q "\"blender\"" "$2/.agents/mcp_config.json" && grep -q "\"awwwards\"" "$2/.agents/mcp_config.json"' _ "${REPO_ROOT}" "${TMP_DIR}/proj_pack_doc"
+assert_ok "commandExistsFast and TUI navigation render cleanly without errors" \
+  bash -c 'printf "1j2j4j5j7q" | "$1/creator-kit" tui --dry-run >/dev/null && node -e "import(\"$1/packages/core/index.mjs\").then(m => { if (!m.commandExistsFast(\"node\") || m.commandExistsFast(\"definitely-nonexistent-bin-xyz\")) process.exit(1); })"' _ "${REPO_ROOT}"
 assert_ok "repair un-nests double-nested skill and prunes stale manifest entry" \
   bash -c '
     mkdir -p "$2/.agents/skills/creator-kit-project-documentation/creator-kit-project-documentation"

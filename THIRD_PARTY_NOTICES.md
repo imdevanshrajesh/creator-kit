@@ -22,6 +22,7 @@
 | CodeQL | https://github.com/github/codeql | MIT (Action/queries) / Proprietary GitHub CodeQL Terms (CLI) |
 | Playwright | https://github.com/microsoft/playwright | Apache-2.0 |
 | Chrome DevTools MCP | https://github.com/ChromeDevTools/chrome-devtools-mcp | BSD-3-Clause |
+| Awwwards MCP | https://github.com/INSANE0777/Awwwards-mcp | MIT |
 | Vercel Skills CLI | https://github.com/vercel-labs/skills | MIT |
 | Manim Community | https://github.com/ManimCommunity/manim | MIT |
 | ESLint / Prettier / shadcn/ui / Three.js / Rive / Lottie | See `catalog/tools.json` | MIT (note Rive free export splash screen) |

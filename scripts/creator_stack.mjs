@@ -36,6 +36,7 @@ import {
   checkSkillState,
   commandExists,
   commandPath,
+  getCreatorKitInfo,
   installMcpServerConfig,
   isManagedSkill,
   listManagedSkills,
@@ -97,12 +98,12 @@ Stack & Skills Subcommands:
   install [ARGS...]          Install skills (--all | --pack <name> | --category <name> | --skill <id1,id2>)
   verify [ARGS...]           Verify environment, shared catalogs, and installed skills
   repair [ARGS...]           Repair broken/symlinked/missing skills and stale manifest records
-  update [ARGS...]           Update Creator Kit-managed skills
+  update [ARGS...]           Update Creator Kit-managed skills (or --self to update CreatorKit Studio)
   uninstall [ARGS...]        Uninstall Creator Kit-managed skills (--all | --pack <name> | --skill <id>)
   mcp <list|install> [ID]    Inspect or install MCP server configs into mcp_config.json
   docker-sandbox <action>    Manage Docker Sandboxes (install | verify | status)
   plugin <action>            Manage system tool plugins (list | run | install | cleanup | clear-failed)
-  self-update                Update the global ~/.creator-kit CLI runtime
+  upgrade / self-update      Update CreatorKit Studio itself from GitHub (--check | --ref <branch> | --dry-run)
   self-uninstall             Remove the global ~/.creator-kit CLI runtime and shim
 
 Video Production Subcommands (via scripts/creator.py):
@@ -629,10 +630,13 @@ function runVerify(args) {
 }
 
 function runUpdate(args) {
+  if (args.includes("--self")) {
+    return runSelfUpdate(args.filter((a) => a !== "--self"));
+  }
   const opts = parseFlags(args, { allowSelection: true });
   if (opts.help) {
     console.log(
-      "Usage: ./creator-kit update [--skill <id>] [--agent antigravity|codex|opencode|claude-code] [--scope project|global] [--project-dir <path>] [--dry-run]"
+      "Usage: ./creator-kit update [--self] [--skill <id>] [--agent antigravity|codex|opencode|claude-code] [--scope project|global] [--project-dir <path>] [--dry-run]"
     );
     return 0;
   }
@@ -885,18 +889,163 @@ function runMcpSubcommand(args) {
   return 1;
 }
 
-function runSelfUpdate() {
+function runSelfUpdate(args = []) {
+  let dryRun = false;
+  let checkOnly = false;
+  let ref = "";
+
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i];
+    if (a === "--dry-run") {
+      dryRun = true;
+    } else if (a === "--check") {
+      checkOnly = true;
+    } else if (a === "--ref") {
+      ref = args[++i] || "";
+      if (!ref) {
+        logError("--ref requires a branch or tag name");
+        return 1;
+      }
+    } else if (a === "--help" || a === "-h") {
+      console.log(
+        "Usage: ./creator-kit upgrade [--check] [--ref <branch|tag>] [--dry-run]\n" +
+        "       ./creator-kit self-update [--check] [--ref <branch|tag>] [--dry-run]\n\n" +
+        "Updates CreatorKit Studio directly from GitHub without re-installing:\n" +
+        "  • Git checkout   -> runs 'git pull --ff-only origin <ref>'\n" +
+        "  • Global install -> refreshes ~/.creator-kit via GitHub installer"
+      );
+      return 0;
+    } else {
+      logError(`Unknown option for self-update: ${a}`);
+      return 1;
+    }
+  }
+
+  const selfRoot = path.resolve(process.env.CREATOR_KIT_SELF_ROOT || REPO_ROOT);
+  const info = getCreatorKitInfo(selfRoot);
+  const targetRef = ref || process.env.CREATOR_KIT_REF || info.ref || "main";
+  const repoSlug = process.env.CREATOR_KIT_REPO_SLUG || "imdevanshrajesh/creator-kit";
+  const repoUrl = process.env.CREATOR_KIT_REPO_URL || `https://github.com/${repoSlug}`;
+
+  logInfo(
+    `CreatorKit Studio v${info.version} (${info.installType}${info.commit ? `, ${info.ref}@${info.commit}` : ""}) at ${selfRoot}`
+  );
+
+  if (fs.existsSync(path.join(selfRoot, ".git"))) {
+    if (!commandExists("git")) {
+      logError("'git' is required to update a git-cloned CreatorKit Studio directory.");
+      return 1;
+    }
+
+    if (checkOnly) {
+      logInfo(`Checking remote 'origin' (${targetRef})...`);
+      const remoteRes = spawnSync("git", ["-C", selfRoot, "ls-remote", "origin", targetRef], {
+        encoding: "utf8",
+      });
+      if (remoteRes.status !== 0) {
+        logError(`Failed to query remote 'origin': ${(remoteRes.stderr || "").trim()}`);
+        return 1;
+      }
+      const remoteSha = (remoteRes.stdout || "").split(/\s+/)[0] || "";
+      const localRes = spawnSync("git", ["-C", selfRoot, "rev-parse", "HEAD"], { encoding: "utf8" });
+      const localSha = (localRes.stdout || "").trim();
+      if (!remoteSha) {
+        logWarn(`Remote ref '${targetRef}' was not found on origin.`);
+        return 1;
+      }
+      if (remoteSha === localSha) {
+        logOk(`Already up to date (${localSha.slice(0, 7)}).`);
+      } else {
+        logInfo(`Update available: local=${localSha.slice(0, 7)} -> remote=${remoteSha.slice(0, 7)}`);
+        logInfo("Run './creator-kit upgrade' to pull the latest changes.");
+      }
+      return 0;
+    }
+
+    if (dryRun) {
+      logDry(`Would run: git -C '${selfRoot}' pull --ff-only origin ${targetRef}`);
+      return 0;
+    }
+
+    const dirtyRes = spawnSync("git", ["-C", selfRoot, "status", "--porcelain"], { encoding: "utf8" });
+    if (dirtyRes.status === 0 && dirtyRes.stdout.trim().length > 0) {
+      logError(
+        `Local git checkout '${selfRoot}' has uncommitted changes. Commit or stash them first before updating.`
+      );
+      return 1;
+    }
+
+    logInfo(`Updating CreatorKit Studio git checkout from origin/${targetRef}...`);
+    const pullRes = spawnSync("git", ["-C", selfRoot, "pull", "--ff-only", "origin", targetRef], {
+      stdio: "inherit",
+    });
+    if (pullRes.status !== 0) {
+      logError("Fast-forward pull failed. Resolve git state and try again.");
+      return pullRes.status || 1;
+    }
+    const updatedInfo = getCreatorKitInfo(selfRoot);
+    logOk(`Updated CreatorKit Studio -> v${updatedInfo.version} (${updatedInfo.ref}@${updatedInfo.commit})`);
+    return 0;
+  }
+
+  if (checkOnly) {
+    if (!commandExists("git")) {
+      logWarn("'git' not found; cannot check remote commit SHA without downloading.");
+      return 0;
+    }
+    logInfo(`Checking GitHub (${repoSlug}@${targetRef})...`);
+    const remoteRes = spawnSync("git", ["ls-remote", `${repoUrl}.git`, `refs/heads/${targetRef}`], {
+      encoding: "utf8",
+    });
+    if (remoteRes.status !== 0) {
+      logError(`Failed to query ${repoUrl}: ${(remoteRes.stderr || "").trim()}`);
+      return 1;
+    }
+    const remoteSha = ((remoteRes.stdout || "").split(/\s+/)[0] || "").slice(0, 7);
+    if (remoteSha && info.commit && remoteSha === info.commit) {
+      logOk(`Standalone runtime is up to date (${info.commit}).`);
+    } else if (remoteSha) {
+      logInfo(`Latest on GitHub (${targetRef}): ${remoteSha} (installed: ${info.commit || "unknown"})`);
+      logInfo("Run 'creator-kit upgrade' to update.");
+    } else {
+      logWarn(`Could not resolve remote ref '${targetRef}'.`);
+    }
+    return 0;
+  }
+
+  if (dryRun) {
+    logDry(`Would update standalone CreatorKit Studio runtime at '${selfRoot}' from ${repoSlug}@${targetRef}`);
+    return 0;
+  }
+
   if (process.platform === "win32") {
-    const cmd =
-      'irm https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.ps1 | iex';
-    logInfo("Updating global Creator Kit CLI via PowerShell...");
-    const res = spawnSync("powershell", ["-NoProfile", "-Command", cmd], { stdio: "inherit" });
+    const cmd = `irm https://raw.githubusercontent.com/${repoSlug}/${targetRef}/install.ps1 | iex`;
+    logInfo(`Updating standalone CreatorKit Studio from GitHub (${repoSlug}@${targetRef})...`);
+    const res = spawnSync("powershell", ["-NoProfile", "-Command", cmd], {
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        CREATOR_KIT_HOME: selfRoot,
+        CREATOR_KIT_REF: targetRef,
+        CREATOR_KIT_REPO_SLUG: repoSlug,
+      },
+    });
     return res.status || 0;
   }
-  const cmd =
-    'curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.sh | bash';
-  logInfo("Updating global Creator Kit CLI from GitHub...");
-  const res = spawnSync("bash", ["-c", cmd], { stdio: "inherit" });
+
+  const installUrl = `https://raw.githubusercontent.com/${repoSlug}/${targetRef}/install.sh`;
+  const cmd = `curl -fsSL "${installUrl}" | bash`;
+  logInfo(`Updating standalone CreatorKit Studio from GitHub (${repoSlug}@${targetRef})...`);
+  const res = spawnSync("bash", ["-c", cmd], {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      CREATOR_KIT_HOME: selfRoot,
+      CREATOR_KIT_REF: targetRef,
+      CREATOR_KIT_REPO_SLUG: repoSlug,
+      CREATOR_KIT_REPO_URL: repoUrl,
+    },
+  });
   return res.status || 0;
 }
 
@@ -1524,6 +1673,7 @@ async function main() {
             runUninstall,
             runRepair,
             runPluginSubcommand,
+            runSelfUpdate,
           },
         })
       );
@@ -1551,7 +1701,7 @@ async function main() {
     if (cmd === "mcp") process.exit(runMcpSubcommand(argv.slice(1)));
     if (cmd === "docker-sandbox") process.exit(await runDockerSandboxSubcommand(argv.slice(1)));
     if (cmd === "plugin" || cmd === "plugins") process.exit(runPluginSubcommand(argv.slice(1)));
-    if (cmd === "self-update") process.exit(runSelfUpdate());
+    if (cmd === "self-update" || cmd === "upgrade") process.exit(runSelfUpdate(argv.slice(1)));
     if (cmd === "self-uninstall") process.exit(runSelfUninstall());
 
     logError(`Unknown option or subcommand: ${cmd}`);
@@ -1572,6 +1722,7 @@ async function main() {
           runUninstall,
           runRepair,
           runPluginSubcommand,
+          runSelfUpdate,
         },
       })
     );

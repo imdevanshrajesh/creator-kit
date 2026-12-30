@@ -38,13 +38,20 @@ try {
   }
   New-Item -ItemType Directory -Path $InstallDir | Out-Null
 
-  $IncludeItems = @("creator-kit", "creator-kit.cmd", "creator-kit.ps1", "LICENSE", "THIRD_PARTY_NOTICES.md", "assets", "bin", "catalog", "config", "docs", "mcp", "packages", "plugins", "scripts", "skills", "templates", "workflows")
+  $IncludeItems = @("creator-kit", "creator-kit.cmd", "creator-kit.ps1", "package.json", "LICENSE", "THIRD_PARTY_NOTICES.md", "assets", "bin", "catalog", "config", "docs", "mcp", "packages", "plugins", "scripts", "skills", "templates", "workflows")
   foreach ($Item in $IncludeItems) {
     $Src = Join-Path $RootFolder.FullName $Item
     if (Test-Path $Src) {
       Copy-Item -Path $Src -Destination (Join-Path $InstallDir $Item) -Recurse -Force
     }
   }
+  $MetaObj = @{
+    repo = $RepoSlug
+    ref = $Ref
+    commit = "archive"
+    updated_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+  } | ConvertTo-Json
+  Set-Content -Path (Join-Path $InstallDir ".creator-kit-meta.json") -Value $MetaObj -Encoding UTF8
   $AgentSkillsSrc = Join-Path $RootFolder.FullName ".agents\skills"
   if (Test-Path $AgentSkillsSrc) {
     $AgentDest = Join-Path $InstallDir ".agents"
