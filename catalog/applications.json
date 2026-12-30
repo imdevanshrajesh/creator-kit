@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "last_verified": "2026-12-20",
+  "last_verified": "2026-12-30",
   "note": "Curated external applications directory. CreatorKit Studio lists official download links and verified platforms only; it does not install, update, or manage these desktop applications.",
   "categories": [
     "Browsing & Life",
@@ -10,7 +10,8 @@
     "Drawing & Animation",
     "Recording & Editing",
     "Music",
-    "Notes & Productivity"
+    "Notes & Productivity",
+    "Socials"
   ],
   "applications": [
     {
@@ -21,6 +22,16 @@
       "url": "https://brave.com/download/",
       "domain": "brave.com",
       "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "microsoft-365",
+      "name": "Microsoft 365",
+      "category": "Browsing & Life",
+      "description": "Microsoft 365 desktop suite and web apps portal (Word, Excel, PowerPoint, Outlook).",
+      "url": "https://m365.cloud.microsoft/apps",
+      "domain": "m365.cloud.microsoft",
+      "platforms": ["macOS", "Windows", "Web"],
       "platform_verified": true
     },
     {
@@ -282,6 +293,46 @@
       "url": "https://obsidian.md/",
       "domain": "obsidian.md",
       "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "category": "Socials",
+      "description": "Voice, video, and community chat platform for developer groups and teams.",
+      "url": "https://discord.com/download",
+      "domain": "discord.com",
+      "platforms": ["macOS", "Windows", "Linux", "Web"],
+      "platform_verified": true
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "category": "Socials",
+      "description": "Cross-platform encrypted messaging and voice/video calling desktop client.",
+      "url": "https://www.whatsapp.com/download",
+      "domain": "whatsapp.com",
+      "platforms": ["macOS", "Windows", "Web"],
+      "platform_verified": true
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "category": "Socials",
+      "description": "Photo, reel, and social media web platform.",
+      "url": "https://www.instagram.com/",
+      "domain": "instagram.com",
+      "platforms": ["Web"],
+      "platform_verified": true
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "category": "Socials",
+      "description": "Real-time social feed, tech discussions, and announcements on x.com.",
+      "url": "https://x.com/",
+      "domain": "x.com",
+      "platforms": ["Web"],
       "platform_verified": true
     }
   ]

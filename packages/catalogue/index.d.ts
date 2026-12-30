@@ -86,6 +86,15 @@ export interface ApplicationEntry {
   platform_notes?: string;
 }
 
+export interface ResourceEntry {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  url: string;
+  domain: string;
+}
+
 export interface CreatorKitCatalogue {
   skills: { schema_version: string; last_verified: string; skills: SkillEntry[] };
   tools: { schema_version: string; last_verified: string; tools: ToolEntry[] };
@@ -106,6 +115,12 @@ export interface CreatorKitCatalogue {
     last_verified: string;
     categories: string[];
     applications: ApplicationEntry[];
+  };
+  resources: {
+    schema_version: string;
+    last_verified: string;
+    categories: string[];
+    resources: ResourceEntry[];
   };
 }
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "last_verified": "2026-12-21",
+  "last_verified": "2026-12-30",
   "note": "Model Context Protocol (MCP) servers are configured in Antigravity mcp_config.json, NOT installed into skills directories.",
   "antigravity_config_paths": {
     "project": ".agents/mcp_config.json",
@@ -39,18 +39,24 @@
     {
       "id": "playwright-mcp",
       "catalog_number": null,
-      "name": "Playwright MCP (Optional Companion)",
+      "name": "Playwright MCP",
       "category": "browser",
       "type": "mcp-server",
       "status": "verified",
       "repository": "https://github.com/microsoft/playwright-mcp",
       "license": "Apache-2.0",
-      "latest_version": "0.0.87 (2026-12-11; also bundled in playwright >=v1.62.0 as 'npx playwright mcp')",
+      "latest_version": "latest (@playwright/mcp@latest; also bundled in playwright >=v1.62.0 as 'npx playwright mcp')",
       "dependencies": [
         "node>=20",
         "npx"
       ],
       "antigravity_support": "configurable",
+      "antigravity_note": "Microsoft Playwright MCP server (stdio). Enables browser automation, UI verification, and console debugging.",
+      "supported_agents": ["antigravity", "claude-code", "codex", "opencode"],
+      "setup_steps": [
+        "Ensure Node.js >= 20 and npx are installed.",
+        "Run './creator-kit mcp install playwright-mcp --scope global' (or --scope project) to add Playwright MCP to mcp_config.json."
+      ],
       "mcp_config": {
         "playwright": {
           "command": "npx",
@@ -131,6 +137,183 @@
         }
       },
       "security_notes": "Runs locally via Node.js/npx with no API key required. If enabling optional Playwright live capture on external URLs, avoid attaching to personal authenticated browser profiles."
+    },
+    {
+      "id": "filesystem-mcp",
+      "catalog_number": null,
+      "name": "Filesystem MCP",
+      "category": "coding",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "official_docs": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem",
+      "license": "MIT",
+      "latest_version": "latest (@modelcontextprotocol/server-filesystem)",
+      "dependencies": [
+        "node>=20",
+        "npx"
+      ],
+      "antigravity_support": "configurable",
+      "antigravity_note": "Official MCP reference filesystem server (stdio). Scopes file read/write/search operations strictly to explicit <PROJECT_DIR> repo paths.",
+      "supported_agents": ["antigravity", "claude-code", "codex", "opencode"],
+      "setup_steps": [
+        "Ensure Node.js >= 20 and npx are installed.",
+        "Run './creator-kit mcp install filesystem-mcp --scope project --project-dir /path/to/repo' (automatically resolves <PROJECT_DIR> to the active repo).",
+        "If installing globally, replace <PROJECT_DIR> in mcp_config.json with specific active repository paths only."
+      ],
+      "mcp_config": {
+        "filesystem": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "@modelcontextprotocol/server-filesystem",
+            "<PROJECT_DIR>"
+          ]
+        }
+      },
+      "security_notes": "Restrict <PROJECT_DIR> strictly to active repository folders—never pass home (~) or filesystem root (/)."
+    },
+    {
+      "id": "git-mcp",
+      "catalog_number": null,
+      "name": "Git MCP (Local)",
+      "category": "coding",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "official_docs": "https://pypi.org/project/mcp-server-git/",
+      "license": "MIT",
+      "latest_version": "latest (mcp-server-git via uvx)",
+      "dependencies": [
+        "uv / uvx",
+        "Python >=3.10",
+        "git"
+      ],
+      "antigravity_support": "configurable",
+      "antigravity_note": "Official MCP reference Git server (stdio via uvx). Provides local diffs, commits, branches, and repository inspection.",
+      "supported_agents": ["antigravity", "claude-code", "codex", "opencode"],
+      "setup_steps": [
+        "Install uv/uvx (macOS/Linux: curl -LsSf https://astral.sh/uv/install.sh | sh) and ensure git is available.",
+        "Run './creator-kit mcp install git-mcp --scope project' (or --scope global) to add git to mcp_config.json."
+      ],
+      "mcp_config": {
+        "git": {
+          "command": "uvx",
+          "args": [
+            "mcp-server-git"
+          ]
+        }
+      },
+      "security_notes": "Operates on local Git repositories over stdio. Optionally append '--repository' and a repo path to args to pin a repository."
+    },
+    {
+      "id": "github-mcp",
+      "catalog_number": null,
+      "name": "GitHub MCP Server",
+      "category": "coding",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://github.com/github/github-mcp-server",
+      "official_docs": "https://github.com/github/github-mcp-server#readme",
+      "license": "MIT",
+      "latest_version": "latest (ghcr.io/github/github-mcp-server)",
+      "dependencies": [
+        "docker"
+      ],
+      "antigravity_support": "configurable",
+      "antigravity_note": "Official GitHub MCP server (Docker stdio). Configured with minimal toolsets (repos, issues, pull_requests) and environment variable reference for GITHUB_PERSONAL_ACCESS_TOKEN.",
+      "supported_agents": ["antigravity", "claude-code", "codex", "opencode"],
+      "setup_steps": [
+        "Ensure Docker (or OrbStack) is running locally.",
+        "Export GITHUB_PERSONAL_ACCESS_TOKEN in your shell or secret manager (never commit a real token into project files).",
+        "Run './creator-kit mcp install github-mcp --scope global' to configure GitHub MCP with repos, issues, and pull_requests toolsets."
+      ],
+      "mcp_config": {
+        "github": {
+          "command": "docker",
+          "args": [
+            "run",
+            "-i",
+            "--rm",
+            "-e",
+            "GITHUB_PERSONAL_ACCESS_TOKEN",
+            "-e",
+            "GITHUB_TOOLSETS",
+            "ghcr.io/github/github-mcp-server"
+          ],
+          "env": {
+            "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}",
+            "GITHUB_TOOLSETS": "repos,issues,pull_requests"
+          }
+        }
+      },
+      "security_notes": "Never hardcode GITHUB_PERSONAL_ACCESS_TOKEN. Scope PAT permissions minimally and keep GITHUB_TOOLSETS limited to repos,issues,pull_requests."
+    },
+    {
+      "id": "context7-mcp",
+      "catalog_number": null,
+      "name": "Context7 MCP",
+      "category": "coding",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://github.com/upstash/context7",
+      "official_docs": "https://www.npmjs.com/package/@upstash/context7-mcp",
+      "license": "MIT",
+      "latest_version": "latest (@upstash/context7-mcp)",
+      "dependencies": [
+        "node>=20",
+        "npx"
+      ],
+      "antigravity_support": "configurable",
+      "antigravity_note": "Upstash Context7 MCP server (stdio via npx; remote streamable HTTP also available at https://mcp.context7.com/mcp). Fetches up-to-date library docs and code examples.",
+      "supported_agents": ["antigravity", "claude-code", "codex", "opencode"],
+      "setup_steps": [
+        "Ensure Node.js >= 20 and npx are installed.",
+        "Run './creator-kit mcp install context7-mcp --scope global' (or --scope project) to add Context7 over stdio."
+      ],
+      "mcp_config": {
+        "context7": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "@upstash/context7-mcp"
+          ]
+        }
+      },
+      "security_notes": "Fetches public library documentation on demand. Optional CONTEXT7_API_KEY env var raises rate limits; never commit API keys."
+    },
+    {
+      "id": "sequential-thinking-mcp",
+      "catalog_number": null,
+      "name": "Sequential Thinking MCP",
+      "category": "coding",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "official_docs": "https://www.npmjs.com/package/@modelcontextprotocol/server-sequential-thinking",
+      "license": "MIT",
+      "latest_version": "latest (@modelcontextprotocol/server-sequential-thinking)",
+      "dependencies": [
+        "node>=20",
+        "npx"
+      ],
+      "antigravity_support": "configurable",
+      "antigravity_note": "Official MCP reference Sequential Thinking server (stdio). Supports multi-step debugging, architecture trade-offs, and refactors.",
+      "supported_agents": ["antigravity", "claude-code", "codex", "opencode"],
+      "setup_steps": [
+        "Ensure Node.js >= 20 and npx are installed.",
+        "Run './creator-kit mcp install sequential-thinking-mcp --scope global' (or --scope project) to add Sequential Thinking."
+      ],
+      "mcp_config": {
+        "sequential-thinking": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "@modelcontextprotocol/server-sequential-thinking"
+          ]
+        }
+      },
+      "security_notes": "Runs locally over stdio with no external network requests or credentials required."
     }
   ]
 }

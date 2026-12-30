@@ -26,5 +26,6 @@ export {
   validateMcpCatalog,
   validateCompatibilityCatalog,
   validateApplicationsCatalog,
+  validateResourcesCatalog,
   readAndValidateAll,
 } from "./validate.mjs";

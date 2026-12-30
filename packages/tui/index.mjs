@@ -54,6 +54,8 @@ const TABS = [
   ["plugins", "5:Tools"],
   ["video", "6:Video"],
   ["doctor", "7:Doctor"],
+  ["apps", "8:Apps"],
+  ["resources", "9:Resources"],
 ];
 
 function stripAnsi(str) {
@@ -99,13 +101,14 @@ export async function runTui({
   catalogue,
   actions,
   initialProjectDir = process.cwd(),
+  initialDryRun = false,
 }) {
   const state = {
-    view: "home", // home | packs | skills | playbooks | mcp | plugins | video | doctor
+    view: "home", // home | packs | skills | playbooks | mcp | plugins | video | doctor | apps | resources
     agent: "antigravity",
     scope: "global",
     projectDir: path.resolve(initialProjectDir),
-    dryRun: false,
+    dryRun: Boolean(initialDryRun),
     cursor: 0,
     scroll: 0,
     selectedPackId: null,
@@ -296,6 +299,43 @@ export async function runTui({
     state.statusKind = kind;
   }
 
+  function openUrlInBrowser(rawUrl) {
+    let parsed;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      return { ok: false, error: `Invalid URL: ${rawUrl}` };
+    }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return { ok: false, error: `Unsupported URL protocol: ${parsed.protocol}` };
+    }
+    if (state.dryRun) {
+      return { ok: true, dryRun: true };
+    }
+
+    let bin = "xdg-open";
+    let args = [parsed.href];
+    if (process.platform === "darwin") {
+      bin = "open";
+    } else if (process.platform === "win32") {
+      bin = "rundll32";
+      args = ["url.dll,FileProtocolHandler", parsed.href];
+    }
+
+    if (!commandExistsFast(bin)) {
+      return { ok: false, error: `URL opener '${bin}' not found on PATH` };
+    }
+
+    const res = spawnSync(bin, args, { stdio: "ignore", shell: false, windowsHide: true });
+    if (res.error) {
+      return { ok: false, error: res.error.message };
+    }
+    if (typeof res.status === "number" && res.status !== 0) {
+      return { ok: false, error: `${bin} exited with status ${res.status}` };
+    }
+    return { ok: true, dryRun: false };
+  }
+
   function getRows(snap = getSnapshot()) {
     const { stats, skillRecords, brokenRows, configuredMcpIds, videoProjects } = snap;
     const q = state.searchQuery.trim().toLowerCase();
@@ -337,6 +377,18 @@ export async function runTui({
           label: "Doctor & Repair",
           meta: stats.broken > 0 ? `${stats.broken} issue(s)` : "healthy",
           desc: "Audit environment, catalogs & SKILL.md layouts and auto-repair broken installs",
+        },
+        {
+          id: "apps",
+          label: "Apps",
+          meta: `${(catalogue.applications?.applications || []).length} links`,
+          desc: "Browse app links by category and press Enter to open website",
+        },
+        {
+          id: "resources",
+          label: "Tools & Resources",
+          meta: `${(catalogue.resources?.resources || []).length} links`,
+          desc: "Curated security tools, labs, cheatsheets & resources — press Enter to open",
         },
         {
           id: "__self_update__",
@@ -497,6 +549,45 @@ export async function runTui({
         ...brokenRows,
       ];
     }
+
+    if (state.view === "apps") {
+      const catOrder = new Map(
+        (catalogue.applications?.categories || []).map((c, idx) => [c, idx])
+      );
+      const apps = [...(catalogue.applications?.applications || [])].sort((a, b) => {
+        const ca = catOrder.has(a.category) ? catOrder.get(a.category) : 999;
+        const cb = catOrder.has(b.category) ? catOrder.get(b.category) : 999;
+        return ca - cb;
+      });
+      if (!q) return apps;
+      return apps.filter(
+        (a) =>
+          a.name.toLowerCase().includes(q) ||
+          a.category.toLowerCase().includes(q) ||
+          a.url.toLowerCase().includes(q) ||
+          a.domain.toLowerCase().includes(q)
+      );
+    }
+
+    if (state.view === "resources") {
+      const catOrder = new Map(
+        (catalogue.resources?.categories || []).map((c, idx) => [c, idx])
+      );
+      const resources = [...(catalogue.resources?.resources || [])].sort((a, b) => {
+        const ca = catOrder.has(a.category) ? catOrder.get(a.category) : 999;
+        const cb = catOrder.has(b.category) ? catOrder.get(b.category) : 999;
+        return ca - cb;
+      });
+      if (!q) return resources;
+      return resources.filter(
+        (r) =>
+          r.name.toLowerCase().includes(q) ||
+          r.category.toLowerCase().includes(q) ||
+          r.description.toLowerCase().includes(q) ||
+          r.url.toLowerCase().includes(q) ||
+          r.domain.toLowerCase().includes(q)
+      );
+    }
     return [];
   }
 
@@ -552,13 +643,18 @@ export async function runTui({
     lines.push(`├${"─".repeat(w - 2)}┤`);
 
     // Nav Tabs + right-aligned cursor position
-    const tabStr = TABS.map(([v, label]) =>
-      state.view === v
-        ? `${ANSI.inverse}${ANSI.bold} ${label} ${ANSI.reset}`
-        : `${ANSI.dim} ${label} ${ANSI.reset}`
-    ).join(" ");
     const tabInner = Math.max(10, w - 4);
     const posLen = stripAnsi(posBadge).length;
+    const renderTabBar = (pad, sep) =>
+      TABS.map(([v, label]) =>
+        state.view === v
+          ? `${ANSI.inverse}${ANSI.bold}${pad}${label}${pad}${ANSI.reset}`
+          : `${ANSI.dim}${pad}${label}${pad}${ANSI.reset}`
+      ).join(sep);
+    let tabStr = renderTabBar(" ", " ");
+    if (stripAnsi(tabStr).length + posLen + 1 > tabInner) {
+      tabStr = renderTabBar("", " ");
+    }
     const tabGap = Math.max(1, tabInner - stripAnsi(tabStr).length - posLen);
     lines.push(boxLine(`${tabStr}${" ".repeat(tabGap)}${posBadge}`, w));
     lines.push(`├${"─".repeat(w - 2)}┤`);
@@ -674,6 +770,10 @@ export async function runTui({
           } else {
             rowText = `${prefix}${ANSI.red}⚠${ANSI.reset} ${padRight(item.id, 34)} ${ANSI.yellow}${item.state}${ANSI.reset}`;
           }
+        } else if (state.view === "apps") {
+          rowText = `${prefix}${padRight(item.name, 22)} ${ANSI.cyan}${padRight(item.category, 21)}${ANSI.reset} ${ANSI.dim}${item.url}${ANSI.reset}`;
+        } else if (state.view === "resources") {
+          rowText = `${prefix}${padRight(item.name, 22)} ${ANSI.cyan}${padRight(item.category, 26)}${ANSI.reset} ${ANSI.dim}${item.url}${ANSI.reset}`;
         }
 
         if (active) {
@@ -705,7 +805,7 @@ export async function runTui({
       d3 =
         curItem.id === "__self_update__"
           ? `${ANSI.dim}Press Enter or U to pull latest CreatorKit Studio from GitHub (${ckInfo.installType} install)${ANSI.reset}`
-          : `${ANSI.dim}Press Enter to open · ←/→ or 0–7 to switch views · U update from GitHub · R refresh${ANSI.reset}`;
+          : `${ANSI.dim}Press Enter to open · ←/→ or 0–9 to switch views · U update from GitHub · R refresh${ANSI.reset}`;
     } else if (state.view === "skills" && curItem) {
       d1 = `${ANSI.bold}${curItem.name}${ANSI.reset} (${curItem.id})  Status: ${curItem.state}  License: ${curItem.license}`;
       d2 = curItem.purpose;
@@ -754,6 +854,14 @@ export async function runTui({
           ? "Verifies catalogs, custom SKILL.md layouts, symlinks, double-nested folders, and manifest state."
           : "Press Enter or r to auto-repair broken/symlinked/nested skills and prune stale manifest records.";
       d3 = `${ANSI.dim}Target directory: ${stats.sDir.replace(os.homedir(), "~")}${ANSI.reset}`;
+    } else if (state.view === "apps" && curItem) {
+      d1 = `${ANSI.bold}${curItem.name}${ANSI.reset} [${curItem.category}]`;
+      d2 = curItem.url;
+      d3 = `${ANSI.dim}Press Enter to open website · / Search · Esc Home · q Quit${ANSI.reset}`;
+    } else if (state.view === "resources" && curItem) {
+      d1 = `${ANSI.bold}${curItem.name}${ANSI.reset} [${curItem.category}] — ${ANSI.dim}${curItem.url}${ANSI.reset}`;
+      d2 = curItem.description;
+      d3 = `${ANSI.dim}Press Enter to open website · / Search · Esc Home · q Quit${ANSI.reset}`;
     }
 
     if (state.statusMsg) {
@@ -784,7 +892,9 @@ export async function runTui({
         ? "↑/↓ Move · Enter/i Write Config · o Setup Guide · a Agent · s Scope · R Refresh · Esc Home · q Quit"
         : state.view === "plugins"
         ? "↑/↓ Move · Enter Install · r Version · / Search · R Refresh · Esc Home · q Quit"
-        : "↑/↓ Move · ←/→ Tabs · Enter Open · 1-7 Jump · U Update Studio · a Agent · s Scope · p Project · d Dry-Run · q Quit";
+        : state.view === "apps" || state.view === "resources"
+        ? "↑/↓ Move · Enter Open Website · / Search · c Clear Filter · Esc Home · q Quit"
+        : "↑/↓ Move · ←/→ Tabs · Enter Open · 1-9 Jump · U Update Studio · a Agent · s Scope · p Project · d Dry-Run · q Quit";
     lines.push(boxLine(`${ANSI.dim}${keysHint}${ANSI.reset}`, w));
     lines.push(`└${"─".repeat(w - 2)}┘`);
 
@@ -981,8 +1091,8 @@ export async function runTui({
         return;
       }
 
-      // Quick view jumps (0-7 and Left/Right arrows)
-      if (_str >= "0" && _str <= "7") {
+      // Quick view jumps (0-9 and Left/Right arrows)
+      if (_str >= "0" && _str <= "9") {
         const target = TABS[Number(_str)]?.[0];
         if (target) {
           switchView(target);
@@ -1249,11 +1359,19 @@ export async function runTui({
         if (key.name === "return" || _str === "i") {
           const cfgPath = getMcpPath();
           try {
-            installMcpServerConfig(curItem, cfgPath, { dryRun: state.dryRun });
+            const merged = installMcpServerConfig(curItem, cfgPath, {
+              dryRun: state.dryRun,
+              scope: state.scope,
+              projectDir: state.projectDir,
+            });
             invalidateSnapshot();
+            const cfgJson = JSON.stringify(merged.mcpServers || {});
+            const needsProjectPlaceholder = cfgJson.includes("<PROJECT_DIR>");
             setStatus(
               state.dryRun
                 ? `[DRY-RUN] Would write ${curItem.id} into ${cfgPath}`
+                : needsProjectPlaceholder
+                ? `Configured ${curItem.name} in ${cfgPath} (replace <PROJECT_DIR> with repo path)`
                 : `Configured ${curItem.name} in ${cfgPath}`,
               "ok"
             );
@@ -1317,6 +1435,19 @@ export async function runTui({
             }).status ?? 1
           );
         });
+        render(snap, listRows);
+        return;
+      }
+
+      if ((state.view === "apps" || state.view === "resources") && key.name === "return" && curItem) {
+        const res = openUrlInBrowser(curItem.url);
+        if (!res.ok) {
+          setStatus(`Failed to open ${curItem.url}: ${res.error}`, "err");
+        } else if (res.dryRun) {
+          setStatus(`[DRY-RUN] Would open ${curItem.url}`, "info");
+        } else {
+          setStatus(`Opened ${curItem.name} -> ${curItem.url}`, "ok");
+        }
         render(snap, listRows);
         return;
       }

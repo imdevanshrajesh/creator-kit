@@ -54,7 +54,7 @@ creator-kit
 ```
 
 Inside the TUI:
-- **`1`–`7`** jump between **Packs**, **Skills**, **Playbooks & Guide**, **MCPs**, **Tool Plugins & Security**, **Video Studio**, and **Doctor & Repair**
+- **`1`–`9`** jump between **Packs**, **Skills**, **Playbooks & Guide**, **MCPs**, **Tool Plugins & Security**, **Video Studio**, **Doctor & Repair**, **Apps**, and **Tools & Resources**
 - **`Space`** multi-select skills or whole packs · **`Enter`** open or install · **`/`** live search
 - **`a`** switch AI agent (`antigravity` · `codex` · `opencode` · `claude-code`) · **`s`** toggle `global` / `project` scope
 - **`U`** update CreatorKit Studio directly from GitHub (`git pull --ff-only` for clones, or refreshes `~/.creator-kit`)
@@ -143,8 +143,13 @@ video-orchestrator ─▶ video-research + last30days ─▶ video-scriptwriter 
 Manage everything from the **MCP** (`4`) and **Tools** (`5`) tabs inside `creator-kit`, or via CLI:
 
 - **MCP Servers** ([`catalog/mcp-servers.json`](catalog/mcp-servers.json)):
+  - `filesystem-mcp` — Scoped local repo filesystem access (`<PROJECT_DIR>`)
+  - `git-mcp` — Local Git diffs, commits, branches & repo inspection (`uvx mcp-server-git`)
+  - `github-mcp` — GitHub repos, issues & pull requests via Docker (`GITHUB_TOOLSETS=repos,issues,pull_requests`)
+  - `context7-mcp` — Up-to-date library docs & code examples (`@upstash/context7-mcp`)
+  - `playwright-mcp` — Browser automation, UI verification & console debugging
+  - `sequential-thinking-mcp` — Multi-step debugging, architecture trade-offs & refactors
   - `chrome-devtools-mcp` — Browser debugging & live DOM/network inspection
-  - `playwright-mcp` — Browser automation & E2E verification
   - `blender-mcp` — Official Blender Lab MCP (`projects.blender.org/lab/blender_mcp`) for Blender `>= 5.1.0`
   - `awwwards-mcp` — Search Awwwards sites, inspect screenshots & extract design DNA (`INSANE0777/Awwwards-mcp`)
   - Install in 1 command: `creator-kit mcp install awwwards-mcp --scope global`

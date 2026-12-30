@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "last_verified": "2026-12-30",
+  "note": "Curated security tools, labs, detection rules, and reference resources directory. Lists verified upstream links and descriptions; pressing Enter in the TUI opens the website.",
+  "categories": [
+    "Vulnerable Labs",
+    "Binary & Malware Analysis",
+    "Data & Traffic Analysis",
+    "Secrets Scanning",
+    "Security Cheatsheets",
+    "Web Recon & Detection",
+    "Reporting & Environments"
+  ],
+  "resources": [
+    {
+      "id": "vulhub",
+      "name": "Vulhub",
+      "category": "Vulnerable Labs",
+      "description": "Open-source collection of pre-built vulnerable Docker and Docker Compose environments for reproducing CVEs and practicing security testing.",
+      "url": "https://github.com/vulhub/vulhub",
+      "domain": "github.com"
+    },
+    {
+      "id": "capa",
+      "name": "Capa",
+      "category": "Binary & Malware Analysis",
+      "description": "Mandiant FLARE tool that analyzes executables (PE, ELF, .NET, shellcode) against rules to identify program and malware capabilities.",
+      "url": "https://github.com/mandiant/capa",
+      "domain": "github.com"
+    },
+    {
+      "id": "cyberchef",
+      "name": "CyberChef",
+      "category": "Data & Traffic Analysis",
+      "description": "GCHQ's browser-based \"Cyber Swiss Army Knife\" for encoding, encryption, compression, hashing, and data parsing.",
+      "url": "https://gchq.github.io/CyberChef/",
+      "domain": "gchq.github.io"
+    },
+    {
+      "id": "mitmproxy",
+      "name": "mitmproxy",
+      "category": "Data & Traffic Analysis",
+      "description": "Interactive SSL/TLS-capable intercepting HTTP/1, HTTP/2, HTTP/3, and WebSocket proxy with CLI, web UI, and Python scripting.",
+      "url": "https://github.com/mitmproxy/mitmproxy",
+      "domain": "github.com"
+    },
+    {
+      "id": "trufflehog",
+      "name": "TruffleHog",
+      "category": "Secrets Scanning",
+      "description": "Secrets scanner that finds leaked credentials, API keys, and tokens across Git, filesystems, and cloud buckets and verifies live keys.",
+      "url": "https://github.com/trufflesecurity/trufflehog",
+      "domain": "github.com"
+    },
+    {
+      "id": "payloads-all-the-things",
+      "name": "PayloadsAllTheThings",
+      "category": "Security Cheatsheets",
+      "description": "Comprehensive web application security cheatsheet of payloads, bypasses, and exploitation techniques (XSS, SQLi, SSRF, RCE).",
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings",
+      "domain": "github.com"
+    },
+    {
+      "id": "internal-all-the-things",
+      "name": "InternalAllTheThings",
+      "category": "Security Cheatsheets",
+      "description": "Internal network and Active Directory penetration testing reference covering enumeration, lateral movement, and privilege escalation.",
+      "url": "https://github.com/swisskyrepo/InternalAllTheThings",
+      "domain": "github.com"
+    },
+    {
+      "id": "hardware-all-the-things",
+      "name": "HardwareAllTheThings",
+      "category": "Security Cheatsheets",
+      "description": "Hardware and IoT security testing wiki covering firmware extraction, JTAG/UART/SPI interfaces, and embedded device auditing.",
+      "url": "https://github.com/swisskyrepo/HardwareAllTheThings",
+      "domain": "github.com"
+    },
+    {
+      "id": "web-check",
+      "name": "Web Check",
+      "category": "Web Recon & Detection",
+      "description": "All-in-one OSINT and web reconnaissance dashboard for inspecting DNS, SSL chains, security headers, ports, and tech stacks.",
+      "url": "https://github.com/Lissy93/web-check",
+      "domain": "github.com"
+    },
+    {
+      "id": "sigma",
+      "name": "Sigma",
+      "category": "Web Recon & Detection",
+      "description": "Generic, open detection signature format and rule repository for converting log threat-hunting rules across SIEM platforms.",
+      "url": "https://github.com/SigmaHQ/sigma",
+      "domain": "github.com"
+    },
+    {
+      "id": "sysreptor",
+      "name": "SysReptor",
+      "category": "Reporting & Environments",
+      "description": "Customizable offensive security and penetration testing reporting platform with HTML/CSS templates and PDF export.",
+      "url": "https://github.com/Syslifters/sysreptor",
+      "domain": "github.com"
+    },
+    {
+      "id": "exegol",
+      "name": "Exegol",
+      "category": "Reporting & Environments",
+      "description": "Docker-based offensive security environment pre-packaged with pentesting tools, isolation, and reproducible workspaces.",
+      "url": "https://github.com/ThePorgs/Exegol",
+      "domain": "github.com"
+    }
+  ]
+}

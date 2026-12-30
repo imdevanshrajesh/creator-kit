@@ -289,8 +289,8 @@ chmod +x "${TMP_DIR}/fake-sbx"
 assert_ok "docker-sandbox verify passes when sbx binary is present" \
   env CREATOR_KIT_SBX_BIN="${TMP_DIR}/fake-sbx" "${REPO_ROOT}/creator-kit" docker-sandbox verify
 
-assert_ok "Shared catalogue validator passes on all 5 catalogs (139 skills, 16 packs, 27 apps)" \
-  node -e "import('${REPO_ROOT}/packages/catalogue/index.mjs').then(m => { const c = m.loadCatalogue(); if (c.applications.applications.length !== 27 || c.skills.skills.length !== 139 || c.skills.packs.length !== 16) process.exit(1); })"
+assert_ok "Shared catalogue validator passes on all 6 catalogs (139 skills, 16 packs, 32 apps, 12 resources, 9 MCPs)" \
+  node -e "import('${REPO_ROOT}/packages/catalogue/index.mjs').then(m => { const c = m.loadCatalogue(); if (c.applications.applications.length !== 32 || c.applications.categories.length !== 9 || c.resources.resources.length !== 12 || c.resources.categories.length !== 7 || c.mcp.servers.length !== 9 || c.skills.skills.length !== 139 || c.skills.packs.length !== 16) process.exit(1); })"
 
 cat > "${TMP_DIR}/bad-apps.json" <<'JSON'
 { "categories": ["Coding & AI"], "applications": [{ "id": "bad", "name": "Bad App", "category": "Unknown", "description": "x", "url": "not-a-url", "domain": "x", "platforms": ["macOS"], "platform_verified": false }] }
@@ -357,10 +357,31 @@ assert_ok "./creator-kit install --pack marketingskills --dry-run succeeds" \
   "${REPO_ROOT}/creator-kit" install --pack marketingskills --dry-run --project-dir "${TMP_DIR}/proj_pack_dry"
 assert_ok "./scripts/install.sh --pack documentation --project-dir succeeds" \
   "${REPO_ROOT}/scripts/install.sh" --pack documentation --project-dir "${TMP_DIR}/proj_pack_doc"
-assert_ok "mcp list and mcp install (blender-mcp & awwwards-mcp) succeed" \
-  bash -c '"$1/creator-kit" mcp list && "$1/creator-kit" mcp install blender-mcp --scope project --project-dir "$2" && "$1/creator-kit" mcp install awwwards-mcp --scope project --project-dir "$2" && grep -q "\"blender\"" "$2/.agents/mcp_config.json" && grep -q "\"awwwards\"" "$2/.agents/mcp_config.json"' _ "${REPO_ROOT}" "${TMP_DIR}/proj_pack_doc"
-assert_ok "commandExistsFast and TUI navigation render cleanly without errors" \
-  bash -c 'printf "1j2j4j5j7q" | "$1/creator-kit" tui --dry-run >/dev/null && node -e "import(\"$1/packages/core/index.mjs\").then(m => { if (!m.commandExistsFast(\"node\") || m.commandExistsFast(\"definitely-nonexistent-bin-xyz\")) process.exit(1); })"' _ "${REPO_ROOT}"
+assert_ok "mcp list and mcp install (blender-mcp, awwwards-mcp, coding MCPs) succeed" \
+  bash -c '
+    "$1/creator-kit" mcp list &&
+    "$1/creator-kit" mcp install blender-mcp --scope project --project-dir "$2" &&
+    "$1/creator-kit" mcp install awwwards-mcp --scope project --project-dir "$2" &&
+    "$1/creator-kit" mcp install filesystem-mcp --scope project --project-dir "$2" &&
+    "$1/creator-kit" mcp install git-mcp --scope project --project-dir "$2" &&
+    "$1/creator-kit" mcp install github-mcp --scope project --project-dir "$2" &&
+    "$1/creator-kit" mcp install context7-mcp --scope project --project-dir "$2" &&
+    "$1/creator-kit" mcp install playwright-mcp --scope project --project-dir "$2" &&
+    "$1/creator-kit" mcp install sequential-thinking-mcp --scope project --project-dir "$2" &&
+    grep -q "\"blender\"" "$2/.agents/mcp_config.json" &&
+    grep -q "\"awwwards\"" "$2/.agents/mcp_config.json" &&
+    grep -q "\"filesystem\"" "$2/.agents/mcp_config.json" &&
+    grep -q "\"git\"" "$2/.agents/mcp_config.json" &&
+    grep -q "\"github\"" "$2/.agents/mcp_config.json" &&
+    grep -q "\"context7\"" "$2/.agents/mcp_config.json" &&
+    grep -q "\"playwright\"" "$2/.agents/mcp_config.json" &&
+    grep -q "\"sequential-thinking\"" "$2/.agents/mcp_config.json" &&
+    grep -q "proj_pack_doc" "$2/.agents/mcp_config.json"
+  ' _ "${REPO_ROOT}" "${TMP_DIR}/proj_pack_doc"
+assert_fail "filesystem-mcp rejects scoping to HOME directory" \
+  "${REPO_ROOT}/creator-kit" mcp install filesystem-mcp --scope project --project-dir "${HOME}"
+assert_ok "commandExistsFast and TUI navigation (including 8:Apps and 9:Resources) render cleanly without errors" \
+  bash -c 'printf "1j2j4j5j7j8j\r9j\rq" | "$1/creator-kit" tui --dry-run >/dev/null && node -e "import(\"$1/packages/core/index.mjs\").then(m => { if (!m.commandExistsFast(\"node\") || m.commandExistsFast(\"definitely-nonexistent-bin-xyz\")) process.exit(1); })"' _ "${REPO_ROOT}"
 assert_ok "repair un-nests double-nested skill and prunes stale manifest entry" \
   bash -c '
     mkdir -p "$2/.agents/skills/creator-kit-project-documentation/creator-kit-project-documentation"

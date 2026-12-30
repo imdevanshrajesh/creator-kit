@@ -551,6 +551,7 @@ function runVerify(args) {
     logOk("Validated catalog/mcp-servers.json");
     logOk("Validated catalog/compatibility.json");
     logOk("Validated catalog/applications.json");
+    logOk("Validated catalog/resources.json");
   } catch (err) {
     logError(err.message);
     return 1;
@@ -877,10 +878,11 @@ function runMcpSubcommand(args) {
       return 1;
     }
     if (opts.dryRun) {
+      installMcpServerConfig(found, cfgPath, { dryRun: true, scope: opts.scope, projectDir });
       logDry(`Would merge '${found.id}' into '${cfgPath}'`);
       return 0;
     }
-    installMcpServerConfig(found, cfgPath, { dryRun: false });
+    installMcpServerConfig(found, cfgPath, { dryRun: false, scope: opts.scope, projectDir });
     logOk(`Configured MCP server '${found.name}' in ${cfgPath}`);
     return 0;
   }
@@ -1666,6 +1668,7 @@ async function main() {
         await runTui({
           repoRoot: REPO_ROOT,
           catalogue,
+          initialDryRun: argv.includes("--dry-run"),
           actions: {
             runInstall,
             runVerify,

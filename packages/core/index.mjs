@@ -192,7 +192,11 @@ export function resolveMcpConfigPath(scope, projectDir, agent = "antigravity", c
     : path.join(baseProject, ".agents", "mcp_config.json");
 }
 
-export function installMcpServerConfig(server, configFilePath, { dryRun = false } = {}) {
+export function installMcpServerConfig(
+  server,
+  configFilePath,
+  { dryRun = false, scope = "project", projectDir = "" } = {}
+) {
   let existing = {};
   if (fs.existsSync(configFilePath)) {
     try {
@@ -201,11 +205,30 @@ export function installMcpServerConfig(server, configFilePath, { dryRun = false 
       throw new Error(`Invalid JSON in existing MCP config: ${configFilePath}`);
     }
   }
+
+  const serverConfig = structuredClone(server.mcp_config || {});
+  const resolvedProjectDir = projectDir ? path.resolve(projectDir) : "";
+  const homeDir = path.resolve(os.homedir());
+
+  for (const cfg of Object.values(serverConfig)) {
+    if (cfg && Array.isArray(cfg.args) && cfg.args.includes("<PROJECT_DIR>")) {
+      if (scope === "project" && resolvedProjectDir) {
+        const fsRoot = path.parse(resolvedProjectDir).root;
+        if (resolvedProjectDir === homeDir || resolvedProjectDir === fsRoot) {
+          throw new Error(
+            "Refusing to scope Filesystem MCP to home or filesystem root; choose a specific repository folder."
+          );
+        }
+        cfg.args = cfg.args.map((a) => (a === "<PROJECT_DIR>" ? resolvedProjectDir : a));
+      }
+    }
+  }
+
   const merged = {
     ...existing,
     mcpServers: {
       ...(existing.mcpServers || {}),
-      ...server.mcp_config,
+      ...serverConfig,
     },
   };
   if (!dryRun) {

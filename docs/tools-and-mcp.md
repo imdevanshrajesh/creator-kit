@@ -36,6 +36,11 @@ Run local security audits via [`tools/security/`](../tools/security/):
 | :--- | :--- | :--- | :--- |
 | **Chrome DevTools MCP** | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | `BSD-3-Clause` | [`mcp/browser/mcp_config.example.json`](../mcp/browser/mcp_config.example.json) |
 | **Playwright MCP** | [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | `Apache-2.0` | [`catalog/mcp-servers.json`](../catalog/mcp-servers.json) |
+| **Filesystem MCP** | [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | `MIT` | [`catalog/mcp-servers.json`](../catalog/mcp-servers.json) |
+| **Git MCP (Local)** | [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | `MIT` | [`catalog/mcp-servers.json`](../catalog/mcp-servers.json) |
+| **GitHub MCP Server** | [github/github-mcp-server](https://github.com/github/github-mcp-server) | `MIT` | [`catalog/mcp-servers.json`](../catalog/mcp-servers.json) |
+| **Context7 MCP** | [upstash/context7](https://github.com/upstash/context7) | `MIT` | [`catalog/mcp-servers.json`](../catalog/mcp-servers.json) |
+| **Sequential Thinking MCP** | [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | `MIT` | [`catalog/mcp-servers.json`](../catalog/mcp-servers.json) |
 | **Official Blender MCP** | [lab/blender_mcp](https://projects.blender.org/lab/blender_mcp) | `GPL-3.0-or-later` | [`mcp/3d-animation/mcp_config.example.json`](../mcp/3d-animation/mcp_config.example.json) |
 | **Awwwards MCP** | [INSANE0777/Awwwards-mcp](https://github.com/INSANE0777/Awwwards-mcp) | `MIT` | [`mcp/design/mcp_config.example.json`](../mcp/design/mcp_config.example.json) |
 
@@ -56,4 +61,8 @@ Run local security audits via [`tools/security/`](../tools/security/):
 
 ## Applications Directory ([`catalog/applications.json`](../catalog/applications.json))
 
-Curates **27 verified desktop & web applications** across 8 categories (*Browsing & Life*, *Coding & AI*, *Tools & Utilities*, *Research*, *Drawing & Animation*, *Recording & Editing*, *Music*, *Notes & Productivity*) browsable via `creator-kit` TUI / CLI.
+Curates **32 verified desktop & web applications** across 9 categories (*Browsing & Life*, *Coding & AI*, *Tools & Utilities*, *Research*, *Drawing & Animation*, *Recording & Editing*, *Music*, *Notes & Productivity*, *Socials*) browsable via `creator-kit` TUI (`8:Apps`) and CLI.
+
+## Security Tools & Resources ([`catalog/resources.json`](../catalog/resources.json))
+
+Curates **12 security tools, labs, detection rules & reference repositories** (Vulhub, Capa, CyberChef, mitmproxy, TruffleHog, PayloadsAllTheThings, InternalAllTheThings, HardwareAllTheThings, Web Check, Sigma, SysReptor, Exegol) browsable via `creator-kit` TUI (`9:Resources`).

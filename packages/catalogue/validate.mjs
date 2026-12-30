@@ -108,12 +108,32 @@ export function validateApplicationsCatalog(data) {
   return data;
 }
 
+export function validateResourcesCatalog(data) {
+  assert(data && typeof data === "object", "resources.json must be an object");
+  assert(Array.isArray(data.categories), "resources.json missing 'categories' array");
+  assert(Array.isArray(data.resources), "resources.json missing 'resources' array");
+  const validCategories = new Set(data.categories);
+  const seen = new Set();
+  for (const r of data.resources) {
+    assert(isNonEmptyString(r.id), "resource entry missing string 'id'");
+    assert(!seen.has(r.id), `duplicate resource id '${r.id}'`);
+    seen.add(r.id);
+    assert(isNonEmptyString(r.name), `resource '${r.id}' missing 'name'`);
+    assert(validCategories.has(r.category), `resource '${r.id}' has unknown category '${r.category}'`);
+    assert(isNonEmptyString(r.description), `resource '${r.id}' missing 'description'`);
+    assert(isValidHttpUrl(r.url), `resource '${r.id}' has invalid url '${r.url}'`);
+    assert(isNonEmptyString(r.domain), `resource '${r.id}' missing 'domain'`);
+  }
+  return data;
+}
+
 export function readAndValidateAll(catalogDir, overrides = {}) {
   const skillsPath = overrides.skillsPath || path.join(catalogDir, "skills.json");
   const toolsPath = path.join(catalogDir, "tools.json");
   const mcpPath = path.join(catalogDir, "mcp-servers.json");
   const compatPath = path.join(catalogDir, "compatibility.json");
   const appsPath = path.join(catalogDir, "applications.json");
+  const resourcesPath = path.join(catalogDir, "resources.json");
 
   const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 
@@ -123,5 +143,6 @@ export function readAndValidateAll(catalogDir, overrides = {}) {
     mcp: validateMcpCatalog(readJson(mcpPath)),
     compatibility: validateCompatibilityCatalog(readJson(compatPath)),
     applications: validateApplicationsCatalog(readJson(appsPath)),
+    resources: validateResourcesCatalog(readJson(resourcesPath)),
   };
 }
