@@ -188,15 +188,20 @@ for md in targets:
             sys.exit(1)
 PY
 
-assert_ok "All 4 custom CreatorKit Studio SVGs (static & animated) are valid XML" \
+assert_ok "All custom CreatorKit Studio SVGs (static & animated) are valid XML" \
   python3 - "${REPO_ROOT}" <<'PY'
 import pathlib, sys, xml.etree.ElementTree as ET
 root = pathlib.Path(sys.argv[1])
 svgs = [
     "assets/brand/creatorkit-studio-mark.svg",
+    "assets/brand/creatorkit-studio-symbol-black-on-white.svg",
+    "assets/brand/creatorkit-studio-symbol-white-on-black.svg",
     "assets/brand/creatorkit-studio-mark-animated.svg",
+    "assets/brand/creatorkit-studio-mark-animated-white.svg",
     "assets/brand/creatorkit-studio-hero-static.svg",
+    "assets/brand/creatorkit-studio-hero-light.svg",
     "assets/brand/creatorkit-studio-hero-animated.svg",
+    "assets/brand/creatorkit-studio-hero-animated-light.svg",
 ]
 for rel in svgs:
     p = root / rel
@@ -204,10 +209,6 @@ for rel in svgs:
         print(f"Missing SVG: {rel}", file=sys.stderr)
         sys.exit(1)
     ET.fromstring(p.read_text(encoding="utf-8"))
-    pub = root / "apps/web/public" / p.name
-    if not pub.exists():
-        print(f"Missing web public SVG: {pub}", file=sys.stderr)
-        sys.exit(1)
 PY
 
 # 13b. Tool Plugins (merged OneApp) & Go module integrity checks
@@ -288,8 +289,8 @@ chmod +x "${TMP_DIR}/fake-sbx"
 assert_ok "docker-sandbox verify passes when sbx binary is present" \
   env CREATOR_KIT_SBX_BIN="${TMP_DIR}/fake-sbx" "${REPO_ROOT}/creator-kit" docker-sandbox verify
 
-assert_ok "Shared catalogue validator passes on all 5 catalogs (39 skills, 27 apps)" \
-  node -e "import('${REPO_ROOT}/packages/catalogue/index.mjs').then(m => { const c = m.loadCatalogue(); if (c.applications.applications.length !== 27 || c.skills.skills.length !== 39) process.exit(1); })"
+assert_ok "Shared catalogue validator passes on all 5 catalogs (139 skills, 16 packs, 27 apps)" \
+  node -e "import('${REPO_ROOT}/packages/catalogue/index.mjs').then(m => { const c = m.loadCatalogue(); if (c.applications.applications.length !== 27 || c.skills.skills.length !== 139 || c.skills.packs.length !== 16) process.exit(1); })"
 
 cat > "${TMP_DIR}/bad-apps.json" <<'JSON'
 { "categories": ["Coding & AI"], "applications": [{ "id": "bad", "name": "Bad App", "category": "Unknown", "description": "x", "url": "not-a-url", "domain": "x", "platforms": ["macOS"], "platform_verified": false }] }
@@ -312,21 +313,39 @@ assert_ok "standalone creator-kit shim installs custom skill into separate user 
 assert_ok "external user project received SKILL.md" \
   test -f "${TMP_DIR}/external_user_project/.agents/skills/creator-kit-project-documentation/SKILL.md"
 
-# 17. Blender 3D skills & Official Blender MCP catalog + git-clone installer lifecycle
-assert_ok "catalog includes procedural-blender-animation, three-d-* skills, gpt-3d-skill, video-* skills, and Official Blender MCP" \
+# 17. Curated 10 new packs, removed obsolete skills, --pack, repair, and mcp install checks
+assert_ok "catalog includes all 10 requested packs, video-* skills, Blender 3D skills, and removes obsolete skills" \
   node -e "import('${REPO_ROOT}/packages/catalogue/index.mjs').then(m => {
     const c = m.loadCatalogue();
     const ids = new Set(c.skills.skills.map(s => s.id));
-    for (const req of ['video-orchestrator', 'procedural-blender-animation', 'three-d-modeling', 'three-d-rigging', 'three-d-body-animation', 'three-d-hands-contacts', 'three-d-staging', 'three-d-mise-en-scene', 'three-d-lookdev', 'three-d-quality-review', 'three-d-finishing', 'gpt-3d-skill']) {
+    for (const req of ['brainstorming', 'writing-plans', 'test-driven-development', 'systematic-debugging', 'docx', 'xlsx', 'pptx', 'pdf', 'skill-creator', 'ui-ux-pro-max', 'design-taste-frontend', 'taste-copywriting', 'caveman', 'caveman-compress', 'archify', 'archify-pr', 'last30days', 'humanizer', 'hallmark', 'copywriting', 'cro', 'seo-audit', 'video-orchestrator', 'procedural-blender-animation']) {
       if (!ids.has(req)) process.exit(1);
+    }
+    for (const removed of ['impeccable', 'gpt-3d-skill', 'scroll-product-showcase']) {
+      if (ids.has(removed)) process.exit(1);
     }
     const bmcp = c.mcp.servers.find(s => s.id === 'blender-mcp');
     if (!bmcp || bmcp.repository !== 'https://projects.blender.org/lab/blender_mcp') process.exit(1);
   })"
-assert_ok "install.sh --category animation --dry-run succeeds" \
-  "${REPO_ROOT}/scripts/install.sh" --category animation --dry-run --project-dir "${TMP_DIR}/proj_anim_dry"
-assert_ok "./creator-kit install --skill gpt-3d-skill --dry-run succeeds" \
-  "${REPO_ROOT}/creator-kit" install --skill gpt-3d-skill --dry-run --project-dir "${TMP_DIR}/proj_anim_dry"
+assert_ok "./creator-kit install --pack superpowers --dry-run succeeds" \
+  "${REPO_ROOT}/creator-kit" install --pack superpowers --dry-run --project-dir "${TMP_DIR}/proj_pack_dry"
+assert_ok "./creator-kit install --pack marketingskills --dry-run succeeds" \
+  "${REPO_ROOT}/creator-kit" install --pack marketingskills --dry-run --project-dir "${TMP_DIR}/proj_pack_dry"
+assert_ok "./scripts/install.sh --pack documentation --project-dir succeeds" \
+  "${REPO_ROOT}/scripts/install.sh" --pack documentation --project-dir "${TMP_DIR}/proj_pack_doc"
+assert_ok "mcp list and mcp install (isolated project) succeed" \
+  bash -c '"$1/creator-kit" mcp list && "$1/creator-kit" mcp install blender-mcp --scope project --project-dir "$2" && grep -q "\"blender\"" "$2/.agents/mcp_config.json"' _ "${REPO_ROOT}" "${TMP_DIR}/proj_pack_doc"
+assert_ok "repair un-nests double-nested skill and prunes stale manifest entry" \
+  bash -c '
+    mkdir -p "$2/.agents/skills/creator-kit-project-documentation/creator-kit-project-documentation"
+    cp "$1/skills/documentation/creator-kit-project-documentation/SKILL.md" "$2/.agents/skills/creator-kit-project-documentation/creator-kit-project-documentation/SKILL.md"
+    cat > "$2/.agents/skills/.creator-kit-manifest.json" <<JSON
+{"schema_version":"1.0.0","managed_by":"creator-kit","installed_skills":{"creator-kit-project-documentation":{"source":"local://","install_method":"local-copy","scope":"project","agent":"antigravity"},"stale-removed-skill":{"source":"old","install_method":"local-copy","scope":"project","agent":"antigravity"}}}
+JSON
+    "$1/creator-kit" repair --scope project --project-dir "$2"
+    test -f "$2/.agents/skills/creator-kit-project-documentation/SKILL.md"
+    ! grep -q "stale-removed-skill" "$2/.agents/skills/.creator-kit-manifest.json"
+  ' _ "${REPO_ROOT}" "${TMP_DIR}/proj_repair"
 
 # Isolated offline git-clone fixture test (verifies .git strip, SKILL.md router generation, verify, update, uninstall)
 mkdir -p "${TMP_DIR}/git_skill_fixture/skills" "${TMP_DIR}/git_skill_fixture/templates"

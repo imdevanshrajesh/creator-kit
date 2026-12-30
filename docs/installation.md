@@ -1,15 +1,15 @@
 # Installation Guide
 
-## Standalone CLI Install (Recommended — No Website Code Cloned)
+## Standalone CLI & TUI Install (Recommended)
 
-Install only the Creator Kit CLI, video pipeline scripts, shared catalogs, and custom skills into `~/.creator-kit/` (skipping `apps/web/`):
+Install the CreatorKit Studio TUI, CLI, video pipeline scripts, shared catalogs, and custom skills into `~/.creator-kit/` and link `creator-kit` globally:
 
 ```bash
 # macOS / Linux
 curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.sh | bash
 
 # Or install and run a command immediately
-curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.sh | bash -s -- install --all --agent antigravity --scope global
+curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.sh | bash -s -- install --pack superpowers --agent antigravity --scope global
 ```
 
 ```powershell
@@ -17,7 +17,7 @@ curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/in
 irm https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.ps1 | iex
 ```
 
-Once installed, run `creator-kit` from any project directory (`creator-kit self-update` refreshes it later).
+Once installed, run `creator-kit` from any project directory to open the interactive TUI (`creator-kit self-update` refreshes it later).
 
 ## Interactive Launcher (`creator-kit` / `./creator-kit`)
 

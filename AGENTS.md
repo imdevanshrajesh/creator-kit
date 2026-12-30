@@ -41,20 +41,20 @@ python3 scripts/creator.py archive archive PROJECT_ID
 
 For command-specific options, inspect the relevant script or its help output.
 
-### Developer Stack, Tool Plugins, Skills & Website Commands
+### Developer Stack, Tool Plugins, Skills & TUI Commands
 
-CreatorKit Studio also bundles a cross-platform skills/stack & tool-plugin CLI (`./creator-kit`), a Go plugin CLI (`cmd/`, `plugins/*.yaml`), validated catalogs (`catalog/*.json`), shared workspace packages (`packages/*`), local security scripts (`tools/security/`), engineering workflows (`workflows/`), and a Vercel-ready companion Next.js site (`apps/web/`):
+CreatorKit Studio also bundles a cross-platform skills/stack & tool-plugin TUI/CLI (`./creator-kit`), a Go plugin CLI (`cmd/`, `plugins/*.yaml`), validated catalogs (`catalog/*.json`), shared workspace packages (`packages/*`), local security scripts (`tools/security/`), and engineering workflows (`workflows/`):
 
 ```bash
-./creator-kit                                 # Interactive CreatorKit Studio menu
-./creator-kit install --all --dry-run         # Preview installing verified skills
+./creator-kit                                 # Launch full-screen CreatorKit Studio TUI
+./creator-kit install --pack superpowers      # Install a skill pack cleanly with --copy
 ./creator-kit verify                          # Validate host deps, catalogs & skills
+./creator-kit repair                          # Auto-fix broken or symlinked skills
+./creator-kit mcp install blender-mcp         # Merge an MCP server into mcp_config.json
 ./creator-kit plugin list                     # List all 13 YAML system tool plugins
 ./creator-kit plugin run git version          # Run a plugin command
 ./creator-kit docker-sandbox status           # Check Docker Sandboxes (sbx)
 npm run validate:catalogue                    # Validate all 5 JSON catalogs
-npm run dev                                   # Run companion Next.js site (apps/web)
-npm run build                                 # Production Next.js build
 ./tests/run_tests.sh                          # Run isolated automated test suite
 ```
 

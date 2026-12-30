@@ -55,4 +55,4 @@ Run local security audits via [`tools/security/`](../tools/security/):
 
 ## Applications Directory ([`catalog/applications.json`](../catalog/applications.json))
 
-Curates **27 verified desktop & web applications** across 8 categories (*Browsing & Life*, *Coding & AI*, *Tools & Utilities*, *Research*, *Drawing & Animation*, *Recording & Editing*, *Music*, *Notes & Productivity*) as a link-only directory on `/applications` in [`apps/web`](../apps/web).
+Curates **27 verified desktop & web applications** across 8 categories (*Browsing & Life*, *Coding & AI*, *Tools & Utilities*, *Research*, *Drawing & Animation*, *Recording & Editing*, *Music*, *Notes & Productivity*) browsable via `creator-kit` TUI / CLI.

@@ -33,14 +33,19 @@ import {
 import {
   checkDependencies,
   checkNonSkillEntry,
+  checkSkillState,
   commandExists,
   commandPath,
+  installMcpServerConfig,
   isManagedSkill,
   listManagedSkills,
   manifestPath,
+  materializeCopyFromFallback,
   recordManagedSkill,
   removeManagedSkillRecord,
+  resolveMcpConfigPath,
 } from "../packages/core/index.mjs";
+import { runTui } from "../packages/tui/index.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -79,8 +84,8 @@ function usage() {
   console.log(`CreatorKit Studio — Cross-Platform CLI (macOS, Windows, Linux)
 
 Usage:
-  ./creator-kit [OPTIONS]                 (macOS / Linux / Git Bash / PowerShell)
-  creator-kit [OPTIONS]                   (Windows CMD)
+  ./creator-kit [OPTIONS]                 Launch full-screen interactive TUI
+  creator-kit [OPTIONS]                   Launch TUI (Windows CMD)
   ./creator-kit <subcommand> [ARGS...]
 
 Interactive Options:
@@ -88,13 +93,16 @@ Interactive Options:
   --help, -h            Show this help message
 
 Stack & Skills Subcommands:
-  install [ARGS...]          Install skills (--all | --category <name> | --skill <id>)
+  tui                        Launch the full-screen interactive TUI
+  install [ARGS...]          Install skills (--all | --pack <name> | --category <name> | --skill <id1,id2>)
   verify [ARGS...]           Verify environment, shared catalogs, and installed skills
+  repair [ARGS...]           Repair broken/symlinked/missing skills and stale manifest records
   update [ARGS...]           Update Creator Kit-managed skills
-  uninstall [ARGS...]        Uninstall Creator Kit-managed skills (--all | --skill <id>)
+  uninstall [ARGS...]        Uninstall Creator Kit-managed skills (--all | --pack <name> | --skill <id>)
+  mcp <list|install> [ID]    Inspect or install MCP server configs into mcp_config.json
   docker-sandbox <action>    Manage Docker Sandboxes (install | verify | status)
   plugin <action>            Manage system tool plugins (list | run | install | cleanup | clear-failed)
-  self-update                Update the global ~/.creator-kit CLI runtime (excludes apps/web)
+  self-update                Update the global ~/.creator-kit CLI runtime
   self-uninstall             Remove the global ~/.creator-kit CLI runtime and shim
 
 Video Production Subcommands (via scripts/creator.py):
@@ -125,6 +133,13 @@ function parseFlags(args, { allowSelection = false, allowForce = false } = {}) {
     const a = args[i];
     if (allowSelection && a === "--all") {
       opts.mode = "all";
+    } else if (allowSelection && a === "--pack") {
+      opts.mode = "pack";
+      opts.targetValue = args[++i] || "";
+      if (!opts.targetValue) {
+        logError("--pack requires a value");
+        process.exit(1);
+      }
     } else if (allowSelection && a === "--category") {
       opts.mode = "category";
       opts.targetValue = args[++i] || "";
@@ -225,35 +240,28 @@ function runInstall(args) {
   const opts = parseFlags(args, { allowSelection: true, allowForce: true });
   if (opts.help) {
     console.log(
-      "Usage: ./creator-kit install [--all | --category <name> | --skill <id>] [--agent antigravity|codex|opencode|claude-code] [--scope project|global] [--project-dir <path>] [--dry-run] [--force]"
+      "Usage: ./creator-kit install [--all | --pack <name> | --category <name> | --skill <id1,id2>] [--agent antigravity|codex|opencode|claude-code] [--scope project|global] [--project-dir <path>] [--dry-run] [--force]"
     );
     return 0;
   }
   if (!opts.mode) {
-    logError("No selection specified. Use --all, --category <name>, or --skill <id>.");
+    logError("No selection specified. Use --all, --pack <name>, --category <name>, or --skill <id>.");
     return 1;
   }
 
   const catalogue = getCatalogue();
-
-  if (opts.mode === "skill") {
-    const nonSkill = checkNonSkillEntry(catalogue, opts.targetValue);
-    if (nonSkill) {
-      if (nonSkill.kind === "MCP") {
-        logError(`'${opts.targetValue}' (${nonSkill.name}) is an MCP Server, not an Agent Skill.`);
-        logInfo(`Configure it in mcp_config.json instead. See: ${nonSkill.hint}`);
-      } else {
-        logError(`'${opts.targetValue}' (${nonSkill.name}) is a ${nonSkill.category} Tool, not an Agent Skill.`);
-        logInfo(`Install it separately (e.g., ${nonSkill.hint}) or see tools/${nonSkill.category}/README.md.`);
-      }
-      return 1;
-    }
-  }
-
   const skills = catalogue.skills.skills;
   let selected = [];
+
   if (opts.mode === "all") {
     selected = skills;
+  } else if (opts.mode === "pack") {
+    selected = skills.filter((s) => s.pack === opts.targetValue);
+    if (selected.length === 0) {
+      const valid = [...new Set(skills.map((s) => s.pack).filter(Boolean))].sort().join(", ");
+      logError(`Unknown pack '${opts.targetValue}'. Valid packs: ${valid}`);
+      return 1;
+    }
   } else if (opts.mode === "category") {
     selected = skills.filter((s) => s.category === opts.targetValue);
     if (selected.length === 0) {
@@ -262,12 +270,26 @@ function runInstall(args) {
       return 1;
     }
   } else if (opts.mode === "skill") {
-    const found = skills.find((s) => s.id === opts.targetValue);
-    if (!found) {
-      logError(`Skill '${opts.targetValue}' not found in catalog/skills.json.`);
-      return 1;
+    const requestedIds = opts.targetValue.split(",").map((x) => x.trim()).filter(Boolean);
+    for (const rid of requestedIds) {
+      const nonSkill = checkNonSkillEntry(catalogue, rid);
+      if (nonSkill) {
+        if (nonSkill.kind === "MCP") {
+          logError(`'${rid}' (${nonSkill.name}) is an MCP Server, not an Agent Skill.`);
+          logInfo(`Run './creator-kit mcp install ${rid}' or configure mcp_config.json. See: ${nonSkill.hint}`);
+        } else {
+          logError(`'${rid}' (${nonSkill.name}) is a ${nonSkill.category} Tool, not an Agent Skill.`);
+          logInfo(`Install it separately (e.g., ${nonSkill.hint}) or see tools/${nonSkill.category}/README.md.`);
+        }
+        return 1;
+      }
+      const found = skills.find((s) => s.id === rid);
+      if (!found) {
+        logError(`Skill '${rid}' not found in catalog/skills.json.`);
+        return 1;
+      }
+      if (!selected.some((s) => s.id === found.id)) selected.push(found);
     }
-    selected = [found];
   }
 
   const projectDir = path.resolve(opts.projectDir);
@@ -277,6 +299,11 @@ function runInstall(args) {
     opts.agent,
     catalogue.compatibility
   );
+  const legacyDir = resolveLegacySkillsDir(opts.scope, projectDir, opts.agent);
+  const fallbackDirs = [
+    legacyDir,
+    opts.scope === "global" ? path.join(os.homedir(), ".agents", "skills") : path.join(projectDir, ".agents", "skills"),
+  ];
 
   logInfo(`Target agent: ${opts.agent}`);
   logInfo(`Target scope: ${opts.scope}`);
@@ -288,6 +315,7 @@ function runInstall(args) {
   let installed = 0;
   let skipped = 0;
   let failed = 0;
+  const vercelBatches = new Map();
 
   for (const s of selected) {
     const destDir = path.join(skillsDir, s.id);
@@ -398,6 +426,12 @@ function runInstall(args) {
       continue;
     }
 
+    if (s.install_method === "vercel-skills-cli") {
+      if (!vercelBatches.has(s.repository)) vercelBatches.set(s.repository, []);
+      vercelBatches.get(s.repository).push(s);
+      continue;
+    }
+
     const cmd = adaptInstallCommand(rawCmd, s.install_method, opts.agent);
     if (opts.dryRun) {
       logDry(`Would execute (in ${projectDir}): ${cmd}`);
@@ -409,13 +443,41 @@ function runInstall(args) {
     logInfo(`Installing '${s.id}' from upstream (${s.repository})...`);
     fs.mkdirSync(skillsDir, { recursive: true });
     const res = spawnSync(cmd, { cwd: projectDir, stdio: "inherit", shell: true });
-    if (res.status === 0) {
+    if (res.status === 0 && materializeCopyFromFallback(skillsDir, s.id, fallbackDirs)) {
       recordManagedSkill(skillsDir, s.id, s.repository, s.install_method, opts.scope, opts.agent);
       logOk(`Installed '${s.id}' (${opts.agent}, ${opts.scope} scope)`);
       installed += 1;
     } else {
-      logError(`Upstream installation command failed for '${s.id}': ${cmd}`);
+      logError(`Upstream installation failed or SKILL.md missing for '${s.id}': ${cmd}`);
       failed += 1;
+    }
+  }
+
+  for (const [repo, batchSkills] of vercelBatches.entries()) {
+    const skillFlags = batchSkills.map((s) => `--skill ${s.upstream_skill_slug || s.id}`).join(" ");
+    const scopeFlag = opts.scope === "global" ? "-g " : "";
+    const cmd = `npx -y skills add ${repo} ${skillFlags} -a ${opts.agent} ${scopeFlag}--copy -y`;
+    if (opts.dryRun) {
+      logDry(`Would execute (in ${projectDir}): ${cmd}`);
+      for (const s of batchSkills) {
+        logDry(`Would record '${s.id}' in '${manifestPath(skillsDir)}'`);
+        installed += 1;
+      }
+      continue;
+    }
+
+    logInfo(`Installing ${batchSkills.length} skill(s) from ${repo}...`);
+    fs.mkdirSync(skillsDir, { recursive: true });
+    const res = spawnSync(cmd, { cwd: projectDir, stdio: "inherit", shell: true });
+    for (const s of batchSkills) {
+      if (res.status === 0 && materializeCopyFromFallback(skillsDir, s.id, fallbackDirs)) {
+        recordManagedSkill(skillsDir, s.id, s.repository, s.install_method, opts.scope, opts.agent);
+        logOk(`Installed '${s.id}' (${opts.agent}, ${opts.scope} scope)`);
+        installed += 1;
+      } else {
+        logError(`Failed to install '${s.id}' (SKILL.md not found in ${path.join(skillsDir, s.id)}).`);
+        failed += 1;
+      }
     }
   }
 
@@ -627,12 +689,12 @@ function runUninstall(args) {
   const opts = parseFlags(args, { allowSelection: true });
   if (opts.help) {
     console.log(
-      "Usage: ./creator-kit uninstall [--all | --skill <id>] [--agent antigravity|codex|opencode|claude-code] [--scope project|global] [--project-dir <path>] [--dry-run]"
+      "Usage: ./creator-kit uninstall [--all | --pack <name> | --skill <id>] [--agent antigravity|codex|opencode|claude-code] [--scope project|global] [--project-dir <path>] [--dry-run]"
     );
     return 0;
   }
-  if (!opts.mode || (opts.mode !== "all" && opts.mode !== "skill")) {
-    logError("Specify --all or --skill <id>.");
+  if (!opts.mode || (opts.mode !== "all" && opts.mode !== "skill" && opts.mode !== "pack")) {
+    logError("Specify --all, --pack <name>, or --skill <id>.");
     return 1;
   }
 
@@ -655,6 +717,11 @@ function runUninstall(args) {
       return 1;
     }
     targets = [opts.targetValue];
+  } else if (opts.mode === "pack") {
+    const packIds = new Set(
+      catalogue.skills.skills.filter((s) => s.pack === opts.targetValue).map((s) => s.id)
+    );
+    targets = listManagedSkills(skillsDir).filter((id) => packIds.has(id));
   } else {
     targets = listManagedSkills(skillsDir);
   }
@@ -682,6 +749,142 @@ function runUninstall(args) {
   return 0;
 }
 
+function runRepair(args) {
+  const opts = parseFlags(args);
+  if (opts.help) {
+    console.log(
+      "Usage: ./creator-kit repair [--agent antigravity|codex|opencode|claude-code] [--scope project|global] [--project-dir <path>] [--dry-run]"
+    );
+    return 0;
+  }
+  const catalogue = getCatalogue();
+  const projectDir = path.resolve(opts.projectDir);
+  const skillsDir = resolveSkillsDir(opts.scope, projectDir, opts.agent, catalogue.compatibility);
+  const legacyDir = resolveLegacySkillsDir(opts.scope, projectDir, opts.agent);
+  const fallbackDirs = [
+    legacyDir,
+    opts.scope === "global" ? path.join(os.homedir(), ".agents", "skills") : path.join(projectDir, ".agents", "skills"),
+  ];
+
+  const managed = listManagedSkills(skillsDir);
+  if (managed.length === 0) {
+    logInfo(`No Creator Kit-managed skills recorded in '${skillsDir}'.`);
+    return 0;
+  }
+
+  let fixed = 0;
+  let removed = 0;
+  let failed = 0;
+
+  for (const sid of managed) {
+    const state = checkSkillState(skillsDir, sid, legacyDir);
+    if (state === "ok") continue;
+
+    const catalogEntry = catalogue.skills.skills.find((s) => s.id === sid);
+    if (!catalogEntry) {
+      if (state === "missing-files") {
+        if (opts.dryRun) {
+          logDry(`Would prune stale manifest record '${sid}' (not in catalog and missing files)`);
+        } else {
+          removeManagedSkillRecord(skillsDir, sid);
+          logOk(`Pruned stale manifest entry: ${sid}`);
+        }
+        removed += 1;
+      }
+      continue;
+    }
+
+    if (state === "symlink" || state === "double-nested" || state === "legacy-only") {
+      if (opts.dryRun) {
+        logDry(`Would materialize copy for '${sid}' (state=${state}) into '${path.join(skillsDir, sid)}'`);
+        fixed += 1;
+      } else if (materializeCopyFromFallback(skillsDir, sid, fallbackDirs)) {
+        logOk(`Repaired '${sid}' (${state} -> copied SKILL.md)`);
+        fixed += 1;
+      } else {
+        logWarn(`Could not repair '${sid}' locally; reinstalling...`);
+        const rc = runInstall(["--skill", sid, "--agent", opts.agent, "--scope", opts.scope, "--project-dir", projectDir, "--force"]);
+        if (rc === 0) fixed += 1;
+        else failed += 1;
+      }
+      continue;
+    }
+
+    if (state === "missing-files") {
+      logInfo(`Reinstalling missing managed skill '${sid}'...`);
+      const subArgs = ["--skill", sid, "--agent", opts.agent, "--scope", opts.scope, "--project-dir", projectDir, "--force"];
+      if (opts.dryRun) subArgs.push("--dry-run");
+      const rc = runInstall(subArgs);
+      if (rc === 0) fixed += 1;
+      else failed += 1;
+    }
+  }
+
+  logInfo(`Repair complete: fixed=${fixed}, pruned=${removed}, failed=${failed}`);
+  return failed > 0 ? 1 : 0;
+}
+
+function runMcpSubcommand(args) {
+  const action = args[0] || "list";
+  const rest = args.slice(1);
+  const catalogue = getCatalogue();
+  const positional = [];
+  const flagArgs = [];
+  for (let i = 0; i < rest.length; i += 1) {
+    const a = rest[i];
+    if (a === "--agent" || a === "--scope" || a === "--project-dir") {
+      flagArgs.push(a);
+      if (i + 1 < rest.length) flagArgs.push(rest[++i]);
+    } else if (a.startsWith("--") || a === "-h") {
+      flagArgs.push(a);
+    } else {
+      positional.push(a);
+    }
+  }
+  const opts = parseFlags(flagArgs);
+  const projectDir = path.resolve(opts.projectDir);
+  const cfgPath = resolveMcpConfigPath(opts.scope, projectDir, opts.agent, catalogue.compatibility);
+
+  if (action === "--help" || action === "-h" || action === "help") {
+    console.log(
+      "Usage: ./creator-kit mcp <list|install <id>> [--agent antigravity|codex|opencode|claude-code] [--scope project|global] [--project-dir <path>] [--dry-run]"
+    );
+    return 0;
+  }
+
+  if (action === "list") {
+    console.log(`\n${C.bold}${C.cyan}── CreatorKit Studio MCP Servers ──${C.reset}`);
+    for (const s of catalogue.mcp.servers) {
+      console.log(`  • ${s.id.padEnd(22)} ${s.name} — ${s.repository}`);
+    }
+    console.log(`\n  Target config (${opts.agent}, ${opts.scope}): ${cfgPath}`);
+    return 0;
+  }
+
+  if (action === "install") {
+    const target = positional[0];
+    if (!target) {
+      logError("Usage: ./creator-kit mcp install <server-id>");
+      return 1;
+    }
+    const found = catalogue.mcp.servers.find((s) => s.id === target);
+    if (!found) {
+      logError(`MCP server '${target}' not found in catalog/mcp-servers.json.`);
+      return 1;
+    }
+    if (opts.dryRun) {
+      logDry(`Would merge '${found.id}' into '${cfgPath}'`);
+      return 0;
+    }
+    installMcpServerConfig(found, cfgPath, { dryRun: false });
+    logOk(`Configured MCP server '${found.name}' in ${cfgPath}`);
+    return 0;
+  }
+
+  logError(`Unknown mcp action '${action}'. Expected list or install.`);
+  return 1;
+}
+
 function runSelfUpdate() {
   if (process.platform === "win32") {
     const cmd =
@@ -692,7 +895,7 @@ function runSelfUpdate() {
   }
   const cmd =
     'curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.sh | bash';
-  logInfo("Updating global Creator Kit CLI from GitHub (excluding apps/web)...");
+  logInfo("Updating global Creator Kit CLI from GitHub...");
   const res = spawnSync("bash", ["-c", cmd], { stdio: "inherit" });
   return res.status || 0;
 }
@@ -1219,7 +1422,7 @@ async function runInteractive(dryRunFlag) {
           console.log(`    • ${a.name.padEnd(22)} [${a.platforms.join(", ")}] -> ${a.url}`);
         }
       }
-      console.log(`\n  Tip: Open the CreatorKit Studio website (/applications) for interactive search & platform filtering.`);
+      console.log(`\n  Install skills or browse playbooks in the interactive TUI: ./creator-kit`);
       return 0;
     }
 
@@ -1253,12 +1456,13 @@ async function runInteractive(dryRunFlag) {
 
     if (choice === "8" || choice === "docs") {
       console.log(`\n${C.bold}${C.cyan}── CreatorKit Studio Documentation ──${C.reset}`);
-      console.log("  • README.md                -> Unified overview, video pipeline & stack quick start");
-      console.log("  • AGENTS.md                -> Global agent rules & 10-stage video production workflow");
+      console.log("  • README.md                -> Complete guide, skill matrix & playbooks");
+      console.log("  • docs/skills-guide.md     -> How to use every skill & pro pairings");
+      console.log("  • docs/skills-catalog.md   -> Complete curated skills reference");
+      console.log("  • AGENTS.md                -> Global agent rules & 10-stage video pipeline");
       console.log("  • docs/architecture.md     -> Ecosystem architecture & shared catalogue");
       console.log("  • docs/installation.md     -> Global & project installation guide");
       console.log("  • docs/docker-sandboxes.md -> Docker Sandboxes (sbx) setup & OS requirements");
-      console.log("  • docs/website.md          -> Running, building & deploying apps/web on Vercel");
       console.log("  • docs/compatibility.md    -> Supported agents (Antigravity, Codex, OpenCode, Claude Code)");
       console.log("  • docs/security.md         -> Security scanners & sandboxing policies");
       return 0;
@@ -1307,6 +1511,23 @@ async function main() {
       usage();
       process.exit(0);
     }
+    if (cmd === "tui") {
+      const catalogue = getCatalogue();
+      process.exit(
+        await runTui({
+          repoRoot: REPO_ROOT,
+          catalogue,
+          actions: {
+            runInstall,
+            runVerify,
+            runUpdate,
+            runUninstall,
+            runRepair,
+            runPluginSubcommand,
+          },
+        })
+      );
+    }
     if (cmd === "--dry-run") {
       if (argv.length > 1) {
         logError(`Unexpected argument after --dry-run: ${argv[1]}`);
@@ -1324,8 +1545,10 @@ async function main() {
     }
     if (cmd === "install") process.exit(runInstall(argv.slice(1)));
     if (cmd === "verify") process.exit(runVerify(argv.slice(1)));
+    if (cmd === "repair") process.exit(runRepair(argv.slice(1)));
     if (cmd === "update") process.exit(runUpdate(argv.slice(1)));
     if (cmd === "uninstall") process.exit(runUninstall(argv.slice(1)));
+    if (cmd === "mcp") process.exit(runMcpSubcommand(argv.slice(1)));
     if (cmd === "docker-sandbox") process.exit(await runDockerSandboxSubcommand(argv.slice(1)));
     if (cmd === "plugin" || cmd === "plugins") process.exit(runPluginSubcommand(argv.slice(1)));
     if (cmd === "self-update") process.exit(runSelfUpdate());
@@ -1334,6 +1557,24 @@ async function main() {
     logError(`Unknown option or subcommand: ${cmd}`);
     usage();
     process.exit(1);
+  }
+
+  if (process.stdin.isTTY && process.stdout.isTTY && process.env.CREATOR_KIT_PLAIN_CLI !== "1") {
+    const catalogue = getCatalogue();
+    process.exit(
+      await runTui({
+        repoRoot: REPO_ROOT,
+        catalogue,
+        actions: {
+          runInstall,
+          runVerify,
+          runUpdate,
+          runUninstall,
+          runRepair,
+          runPluginSubcommand,
+        },
+      })
+    );
   }
 
   process.exit(await runInteractive(false));

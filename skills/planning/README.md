@@ -1,10 +1,7 @@
-# Planning & Product Thinking Skills
+# Planning & Architecture Thinking Skills
 
-All third-party skills in this category are installed directly from their official upstream repositories via `./scripts/install.sh --category planning`. No third-party skill files are duplicated here.
-
-| Skill | Upstream Repository | License | Status | Install Command |
-| :--- | :--- | :--- | :--- | :--- |
-| `grill-me` | https://github.com/mattpocock/skills | MIT | Verified | `./scripts/install.sh --skill grill-me` |
-| `brainstorming` | https://github.com/obra/superpowers | MIT | Verified | `./scripts/install.sh --skill brainstorming` |
-| `domain-modeling` | https://github.com/mattpocock/skills | MIT | Verified | `./scripts/install.sh --skill domain-modeling` |
-| `research` | https://github.com/mattpocock/skills | MIT | **Unverified** | Verify upstream slug first (`npx skills add https://github.com/mattpocock/skills --list`) |
+| Pack | Skills Included | Upstream Repository | License |
+| :--- | :--- | :--- | :--- |
+| `superpowers` | `using-superpowers`, `brainstorming`, `writing-plans` | https://github.com/obra/superpowers | MIT |
+| `planning-core` | `grill-me`, `domain-modeling`, `improve-codebase-architecture` | https://github.com/mattpocock/skills | MIT |
+| `archify` | `archify`, `archify-pr` | https://github.com/tt-a1i/archify | Apache-2.0 |

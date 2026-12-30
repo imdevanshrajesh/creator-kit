@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 export function commandPath(bin) {
@@ -68,6 +69,120 @@ export function removeManagedSkillRecord(skillsDir, skillId) {
 
 export function listManagedSkills(skillsDir) {
   return Object.keys(loadManifest(skillsDir).installed_skills).sort();
+}
+
+export function checkSkillState(skillsDir, skillId, legacyDir = null) {
+  const destDir = path.join(skillsDir, skillId);
+  const skillMd = path.join(destDir, "SKILL.md");
+  const nestedMd = path.join(destDir, skillId, "SKILL.md");
+  const legMd = legacyDir ? path.join(legacyDir, skillId, "SKILL.md") : null;
+
+  let isSymlink = false;
+  try {
+    isSymlink = fs.existsSync(destDir) && fs.lstatSync(destDir).isSymbolicLink();
+  } catch {
+    isSymlink = false;
+  }
+
+  if (fs.existsSync(skillMd)) {
+    return isSymlink ? "symlink" : "ok";
+  }
+  if (fs.existsSync(nestedMd)) return "double-nested";
+  if (legMd && fs.existsSync(legMd)) return "legacy-only";
+  if (isManagedSkill(skillsDir, skillId)) return "missing-files";
+  return "not-installed";
+}
+
+export function materializeCopyFromFallback(skillsDir, skillId, candidateDirs = []) {
+  const destDir = path.join(skillsDir, skillId);
+  if (fs.existsSync(path.join(destDir, "SKILL.md"))) {
+    try {
+      if (fs.lstatSync(destDir).isSymbolicLink()) {
+        const real = fs.realpathSync(destDir);
+        fs.rmSync(destDir, { recursive: true, force: true });
+        fs.cpSync(real, destDir, { recursive: true });
+      }
+    } catch {
+      // ignore
+    }
+    return fs.existsSync(path.join(destDir, "SKILL.md"));
+  }
+
+  // Fix double-nested folder (<destDir>/<id>/SKILL.md -> <destDir>/SKILL.md)
+  const nestedDir = path.join(destDir, skillId);
+  if (fs.existsSync(path.join(nestedDir, "SKILL.md"))) {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ck-unnest-"));
+    try {
+      fs.cpSync(nestedDir, tmpDir, { recursive: true });
+      fs.rmSync(destDir, { recursive: true, force: true });
+      fs.mkdirSync(skillsDir, { recursive: true });
+      fs.cpSync(tmpDir, destDir, { recursive: true });
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+    return fs.existsSync(path.join(destDir, "SKILL.md"));
+  }
+
+  for (const base of candidateDirs) {
+    if (!base) continue;
+    const altDir = path.join(base, skillId);
+    if (fs.existsSync(path.join(altDir, "SKILL.md"))) {
+      fs.mkdirSync(skillsDir, { recursive: true });
+      fs.rmSync(destDir, { recursive: true, force: true });
+      fs.cpSync(altDir, destDir, { recursive: true, dereference: true });
+      return fs.existsSync(path.join(destDir, "SKILL.md"));
+    }
+  }
+  return false;
+}
+
+export function resolveMcpConfigPath(scope, projectDir, agent = "antigravity", compatibility = null) {
+  const home = os.homedir();
+  const baseProject = path.resolve(projectDir || process.cwd());
+  const cfg = compatibility?.agents?.[agent];
+  if (agent === "antigravity") {
+    if (scope === "global") {
+      const raw = cfg?.mcp_global_config || "~/.gemini/config/mcp_config.json";
+      return raw.startsWith("~/") ? path.join(home, raw.slice(2)) : raw;
+    }
+    return path.join(baseProject, cfg?.mcp_project_config || ".agents/mcp_config.json");
+  }
+  if (agent === "claude-code") {
+    return scope === "global"
+      ? path.join(home, ".claude.json")
+      : path.join(baseProject, ".mcp.json");
+  }
+  if (agent === "opencode") {
+    return scope === "global"
+      ? path.join(home, ".config", "opencode", "opencode.json")
+      : path.join(baseProject, "opencode.json");
+  }
+  return scope === "global"
+    ? path.join(home, ".codex", "mcp_config.json")
+    : path.join(baseProject, ".agents", "mcp_config.json");
+}
+
+export function installMcpServerConfig(server, configFilePath, { dryRun = false } = {}) {
+  let existing = {};
+  if (fs.existsSync(configFilePath)) {
+    try {
+      existing = JSON.parse(fs.readFileSync(configFilePath, "utf8")) || {};
+    } catch {
+      throw new Error(`Invalid JSON in existing MCP config: ${configFilePath}`);
+    }
+  }
+  const merged = {
+    ...existing,
+    mcpServers: {
+      ...(existing.mcpServers || {}),
+      ...server.mcp_config,
+    },
+  };
+  if (!dryRun) {
+    fs.mkdirSync(path.dirname(configFilePath), { recursive: true });
+    fs.writeFileSync(configFilePath, `${JSON.stringify(merged, null, 2)}\n`, "utf8");
+  }
+  return merged;
 }
 
 export function checkNonSkillEntry(catalogue, targetId) {

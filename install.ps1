@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
-# CreatorKit Studio CLI Standalone Installer (Windows PowerShell)
-# Installs ONLY the CLI, video pipeline scripts, tool plugins, shared packages, catalogs, and custom skills (excludes apps/web).
+# CreatorKit Studio CLI & TUI Standalone Installer (Windows PowerShell)
+# Installs the CreatorKit Studio TUI, CLI, video pipeline scripts, tool plugins, shared packages, catalogs, and custom skills.
 #
 # Quick install:
 #   irm https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.ps1 | iex
@@ -24,7 +24,7 @@ try {
   $ZipPath = Join-Path $TmpDir "creator-kit.zip"
   $ExtractPath = Join-Path $TmpDir "extracted"
 
-  Write-Host "[INFO]  Downloading Creator Kit CLI ($RepoSlug@$Ref, excluding apps/web)..."
+  Write-Host "[INFO]  Downloading Creator Kit CLI & TUI ($RepoSlug@$Ref)..."
   Invoke-WebRequest -Uri $ZipUrl -OutFile $ZipPath
   Expand-Archive -Path $ZipPath -DestinationPath $ExtractPath -Force
 
@@ -38,7 +38,7 @@ try {
   }
   New-Item -ItemType Directory -Path $InstallDir | Out-Null
 
-  $IncludeItems = @("creator-kit", "creator-kit.cmd", "creator-kit.ps1", "LICENSE", "THIRD_PARTY_NOTICES.md", "assets", "bin", "catalog", "config", "mcp", "packages", "plugins", "scripts", "skills", "templates")
+  $IncludeItems = @("creator-kit", "creator-kit.cmd", "creator-kit.ps1", "LICENSE", "THIRD_PARTY_NOTICES.md", "assets", "bin", "catalog", "config", "docs", "mcp", "packages", "plugins", "scripts", "skills", "templates", "workflows")
   foreach ($Item in $IncludeItems) {
     $Src = Join-Path $RootFolder.FullName $Item
     if (Test-Path $Src) {
@@ -74,11 +74,11 @@ exit `$LASTEXITCODE
     Write-Host "[OK]    Added $BinDir to User PATH (restart terminal if command is not found)."
   }
 
-  Write-Host "[OK]    Installed CreatorKit Studio CLI runtime -> $InstallDir (apps/web excluded)"
+  Write-Host "[OK]    Installed CreatorKit Studio CLI & TUI runtime -> $InstallDir"
   Write-Host ""
-  Write-Host "Ready! Run from any directory:"
+  Write-Host "Ready! Run from any directory to launch the interactive TUI:"
   Write-Host "  creator-kit"
-  Write-Host "  creator-kit install --all --agent antigravity --scope global"
+  Write-Host "  creator-kit install --pack superpowers --agent antigravity --scope global"
 }
 finally {
   if (Test-Path $TmpDir) {

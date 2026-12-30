@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # CreatorKit Studio CLI Standalone Installer (macOS & Linux)
-# Installs the CreatorKit Studio CLI, video pipeline scripts, tool plugins, shared packages, catalogs, and custom skills (excludes apps/web).
+# Installs the CreatorKit Studio TUI, CLI, video pipeline scripts, tool plugins, shared packages, catalogs, and custom skills.
 #
 # Quick install:
 #   curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.sh | bash
 #
 # Install and immediately run a creator-kit command:
-#   curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.sh | bash -s -- install --all --agent antigravity --scope global
+#   curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/creator-kit/main/install.sh | bash -s -- install --pack superpowers --agent antigravity --scope global
 
 set -euo pipefail
 
@@ -30,8 +30,8 @@ PASSTHROUGH_ARGS=()
 
 usage() {
   cat <<'EOF'
-CreatorKit Studio CLI Standalone Installer (macOS & Linux)
-Installs CreatorKit Studio CLI, video production pipeline tools, system tool plugins, shared packages, catalogs, and custom skills without apps/web.
+CreatorKit Studio CLI & TUI Standalone Installer (macOS & Linux)
+Installs CreatorKit Studio TUI, CLI, video production pipeline tools, system tool plugins, shared packages, catalogs, and custom skills.
 
 Usage:
   install.sh [OPTIONS] [-- CREATOR_KIT_ARGS...]
@@ -96,7 +96,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 if [ "${DRY_RUN}" = "true" ]; then
-  log_info "DRY-RUN: Would install Creator Kit CLI (excluding apps/web) into '${INSTALL_DIR}'"
+  log_info "DRY-RUN: Would install Creator Kit CLI & TUI into '${INSTALL_DIR}'"
   log_info "DRY-RUN: Would link executable '${BIN_DIR}/creator-kit'"
   if [ ${#PASSTHROUGH_ARGS[@]} -gt 0 ]; then
     log_info "DRY-RUN: Would run: creator-kit ${PASSTHROUGH_ARGS[*]}"
@@ -114,7 +114,7 @@ copy_runtime_only() {
   local src="$1"
   local dst="$2"
   mkdir -p "${dst}"
-  for item in creator-kit creator-kit.cmd creator-kit.ps1 LICENSE THIRD_PARTY_NOTICES.md assets bin catalog config mcp packages plugins scripts skills templates; do
+  for item in creator-kit creator-kit.cmd creator-kit.ps1 LICENSE THIRD_PARTY_NOTICES.md assets bin catalog config docs mcp packages plugins scripts skills templates workflows; do
     if [ -e "${src}/${item}" ]; then
       cp -R "${src}/${item}" "${dst}/${item}"
     fi
@@ -133,11 +133,11 @@ if [ -n "${LOCAL_SOURCE}" ]; then
   log_info "Installing Creator Kit CLI from local source (${LOCAL_SOURCE})..."
   copy_runtime_only "${LOCAL_SOURCE}" "${STAGE_DIR}"
 elif command -v git >/dev/null 2>&1; then
-  log_info "Fetching Creator Kit CLI (${REPO_SLUG}@${REF}, sparse checkout — skipping apps/web)..."
+  log_info "Fetching Creator Kit CLI & TUI (${REPO_SLUG}@${REF})..."
   git clone --quiet --depth 1 --filter=blob:none --sparse --branch "${REF}" "${REPO_URL}.git" "${TMP_WORK}/repo"
   (
     cd "${TMP_WORK}/repo"
-    git sparse-checkout set --cone .agents/skills assets bin catalog config mcp packages plugins scripts skills templates >/dev/null 2>&1 || true
+    git sparse-checkout set --cone .agents/skills assets bin catalog config docs mcp packages plugins scripts skills templates workflows >/dev/null 2>&1 || true
   )
   copy_runtime_only "${TMP_WORK}/repo" "${STAGE_DIR}"
 elif command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
@@ -164,15 +164,22 @@ exec "${INSTALL_DIR}/creator-kit" "\$@"
 EOF
 chmod +x "${BIN_DIR}/creator-kit"
 
-log_ok "Installed CreatorKit Studio CLI runtime -> ${INSTALL_DIR} (apps/web excluded)"
+log_ok "Installed CreatorKit Studio CLI & TUI runtime -> ${INSTALL_DIR}"
 log_ok "Installed command wrapper -> ${BIN_DIR}/creator-kit"
+
+if [ -d /opt/homebrew/bin ] && [ -w /opt/homebrew/bin ] && [ "${BIN_DIR}" = "${HOME}/.local/bin" ]; then
+  ln -sf "${BIN_DIR}/creator-kit" /opt/homebrew/bin/creator-kit
+  log_ok "Linked global Homebrew command -> /opt/homebrew/bin/creator-kit"
+fi
 
 case ":${PATH}:" in
   *":${BIN_DIR}:"*)
     ;;
   *)
-    log_warn "'${BIN_DIR}' is not in your current PATH."
-    printf 'Add it to your shell profile:\n  export PATH="%s:$PATH"\n' "${BIN_DIR}"
+    if [ ! -x /opt/homebrew/bin/creator-kit ]; then
+      log_warn "'${BIN_DIR}' is not in your current PATH."
+      printf 'Add it to your shell profile:\n  export PATH="%s:$PATH"\n' "${BIN_DIR}"
+    fi
     ;;
 esac
 
@@ -181,6 +188,6 @@ if [ ${#PASSTHROUGH_ARGS[@]} -gt 0 ]; then
   exec "${BIN_DIR}/creator-kit" "${PASSTHROUGH_ARGS[@]}"
 fi
 
-printf '\nReady! Run from any project directory:\n'
-printf '  %s/creator-kit\n' "${BIN_DIR}"
-printf '  %s/creator-kit install --all --agent antigravity --scope global\n' "${BIN_DIR}"
+printf '\nReady! Run from any project directory to launch the interactive TUI:\n'
+printf '  creator-kit\n'
+printf '  creator-kit install --pack superpowers --agent antigravity --scope global\n'

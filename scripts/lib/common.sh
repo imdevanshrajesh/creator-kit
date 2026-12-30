@@ -147,6 +147,14 @@ elif mode == "category":
         sys.exit(2)
     for m in matches:
         print(m)
+elif mode == "pack":
+    matches = [s["id"] for s in skills if s.get("pack") == val]
+    if not matches:
+        valid = sorted({s.get("pack", "") for s in skills if s.get("pack")})
+        sys.stderr.write(f"Unknown pack '{val}'. Valid packs: {', '.join(valid)}\n")
+        sys.exit(2)
+    for m in matches:
+        print(m)
 elif mode == "skill":
     matches = [s["id"] for s in skills if s.get("id") == val]
     if not matches:

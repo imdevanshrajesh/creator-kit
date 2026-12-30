@@ -1,10 +1,9 @@
-# Engineering & Code Quality Skills
+# Engineering & Workflow Skills
 
-Installed from official upstream (`mattpocock/skills`, MIT) via `./scripts/install.sh --category engineering`.
+Installed from verified upstream packs via `creator-kit install --pack <name>`.
 
-| Skill | Upstream Repository | License | Notes |
+| Pack | Skills Included | Upstream Repository | License |
 | :--- | :--- | :--- | :--- |
-| `tdd` | https://github.com/mattpocock/skills | MIT | Red-green-refactor workflow with explicit seam selection |
-| `code-review` | https://github.com/mattpocock/skills | MIT | Two-axis (Standards + Spec) diff review |
-| `diagnosing-bugs` | https://github.com/mattpocock/skills | MIT | Six-phase debugging loop; includes secret-redaction rules |
-| `improve-codebase-architecture` | https://github.com/mattpocock/skills | MIT | Whole-codebase deepening & seam analysis |
+| `superpowers` | `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `test-driven-development`, `systematic-debugging`, `requesting-code-review`, `receiving-code-review`, `verification-before-completion`, `using-git-worktrees`, `finishing-a-development-branch`, `writing-skills`, `diagnosing-superpowers` | https://github.com/obra/superpowers | MIT |
+| `anthropics` | `skill-creator`, `mcp-builder`, `webapp-testing` | https://github.com/anthropics/skills | Apache-2.0 |
+| `caveman` | `caveman-review`, `caveman-explore`, `caveman-optimize`, `cavecrew`, `investigate-first`, `surgical-patch`, `verify-and-stop` | https://github.com/JuliusBrussee/caveman | Apache-2.0 |

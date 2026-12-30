@@ -1,10 +1,17 @@
-# UI/UX & Frontend Design Skills
+# UI/UX, Frontend Taste & Design Skills
 
-Third-party design skills are installed from their official upstreams via `./scripts/install.sh --category design`. Also includes the custom Creator Kit `scroll-product-showcase` skill (`skills/design/scroll-product-showcase/SKILL.md`).
+All third-party design skills are installed via Vercel Skills CLI (`--copy`) into the target agent's skills directory so discovery works reliably without symlinks.
 
-| Skill | Upstream Repository | License | Installer | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| `frontend-design` | https://github.com/anthropics/skills | Apache-2.0 | Vercel Skills CLI (`--copy`) | `skills/frontend-design/SKILL.md` |
-| `ui-ux-pro-max` | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | MIT | `npx ui-ux-pro-max-cli init --ai antigravity` | Requires Python 3 for bundled `search.py` |
-| `impeccable` | https://github.com/pbakaus/impeccable | Apache-2.0 | `npx impeccable install` | Project-scoped; explicitly supports Google Antigravity |
-| `scroll-product-showcase` | `skills/design/scroll-product-showcase/SKILL.md` | MIT | `creator-kit install --skill scroll-product-showcase` | Native; Apple-style 3D scrollytelling product previews & stage prompts |
+| Pack | Skills Included | Upstream Repository | License |
+| :--- | :--- | :--- | :--- |
+| `ui-ux-pro-max` | `ui-ux-pro-max`, `design-system`, `ui-styling`, `design`, `brand`, `slides`, `banner-design` | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | MIT |
+| `taste-skill` | `design-taste-frontend`, `taste-copywriting` | https://github.com/Leonxlnx/taste-skill | MIT |
+| `hallmark` | `hallmark` | https://github.com/Nutlope/hallmark | MIT |
+| `anthropics` | `frontend-design`, `canvas-design`, `algorithmic-art`, `theme-factory`, `web-artifacts-builder` | https://github.com/anthropics/skills | Apache-2.0 |
+
+Install via CLI or TUI (`creator-kit`):
+```bash
+creator-kit install --pack ui-ux-pro-max
+creator-kit install --pack taste-skill
+creator-kit install --pack hallmark
+```

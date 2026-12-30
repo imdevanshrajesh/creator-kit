@@ -14,9 +14,9 @@ Usage: ./scripts/install.sh [SELECTION] [OPTIONS]
 
 Selection (choose one):
   --all                 Install all verified Agent Skills from catalog/skills.json
-  --category <name>     Install verified Agent Skills in category:
-                        video | planning | design | engineering | security | documentation | animation
-  --skill <id>          Install a single Agent Skill by ID (e.g. grill-me, frontend-design)
+  --pack <name>         Install a curated Skill Pack (e.g. superpowers, anthropics, marketingskills, caveman, video-pipeline)
+  --category <name>     Install verified Agent Skills in a category
+  --skill <id>          Install a single Agent Skill by ID (e.g. brainstorming, humanizer)
 
 Options:
   --agent <id>          Target agent: antigravity (default), codex, opencode, or claude-code
@@ -51,6 +51,12 @@ while [ $# -gt 0 ]; do
       MODE="category"
       TARGET_VALUE="${2:-}"
       [ -n "${TARGET_VALUE}" ] || { log_error "--category requires a value"; exit 1; }
+      shift 2
+      ;;
+    --pack)
+      MODE="pack"
+      TARGET_VALUE="${2:-}"
+      [ -n "${TARGET_VALUE}" ] || { log_error "--pack requires a value"; exit 1; }
       shift 2
       ;;
     --skill)
@@ -121,8 +127,51 @@ if [ "${MODE}" = "skill" ]; then
   fi
 fi
 
-# Resolve skill IDs to install
-SKILL_IDS="$(query_skill_ids "${MODE}" "${TARGET_VALUE}")" || {
+SKILL_ROWS="$(python3 - "${CREATOR_KIT_CATALOG_SKILLS}" "${MODE}" "${TARGET_VALUE}" <<'PY'
+import json, sys
+catalog_path, mode, val = sys.argv[1], sys.argv[2], sys.argv[3]
+with open(catalog_path, encoding="utf-8") as f:
+    skills = json.load(f).get("skills", [])
+
+if mode == "all":
+    matches = skills
+elif mode == "category":
+    matches = [s for s in skills if s.get("category") == val]
+    if not matches:
+        valid = sorted({s.get("category", "") for s in skills})
+        sys.stderr.write(f"Unknown category '{val}'. Valid categories: {', '.join(valid)}\n")
+        sys.exit(2)
+elif mode == "pack":
+    matches = [s for s in skills if s.get("pack") == val]
+    if not matches:
+        valid = sorted({s.get("pack", "") for s in skills if s.get("pack")})
+        sys.stderr.write(f"Unknown pack '{val}'. Valid packs: {', '.join(valid)}\n")
+        sys.exit(2)
+elif mode == "skill":
+    matches = [s for s in skills if s.get("id") == val]
+    if not matches:
+        sys.exit(3)
+else:
+    sys.stderr.write(f"Invalid query mode: {mode}\n")
+    sys.exit(1)
+
+for s in matches:
+    deps = ",".join(str(x) for x in (s.get("dependencies") or []))
+    row = [
+        s.get("id", ""),
+        s.get("status", ""),
+        s.get("install_method", ""),
+        s.get("repository", ""),
+        deps,
+        s.get("local_source_path") or "",
+        s.get("upstream_skill_slug") or "",
+        s.get("purpose") or "",
+        s.get("install_command_global") or "",
+        s.get("install_command_project") or "",
+    ]
+    print("\x1f".join(x.replace("\x1f", " ").replace("\n", " ") for x in row))
+PY
+)" || {
   rc=$?
   if [ "${rc}" -eq 3 ]; then
     log_error "Skill '${TARGET_VALUE}' not found in catalog/skills.json."
@@ -144,12 +193,17 @@ FAILED_COUNT=0
 
 install_one_skill() {
   local sid="$1"
-  local status method repo deps cmd local_src dest_dir
+  local status="$2"
+  local method="$3"
+  local repo="$4"
+  local deps="$5"
+  local local_rel="$6"
+  local slug="$7"
+  local purpose="$8"
+  local cmd_global="$9"
+  local cmd_project="${10}"
+  local cmd local_src dest_dir
 
-  status="$(get_skill_field "${sid}" "status")"
-  method="$(get_skill_field "${sid}" "install_method")"
-  repo="$(get_skill_field "${sid}" "repository")"
-  deps="$(get_skill_field "${sid}" "dependencies")"
   dest_dir="${SKILLS_DIR}/${sid}"
 
   # Guard 1: Never install unverified upstream entries
@@ -184,7 +238,7 @@ install_one_skill() {
 
   # Method A: Custom Creator Kit skill (local copy)
   if [ "${method}" = "local-copy" ]; then
-    local_src="${CREATOR_KIT_REPO_ROOT}/$(get_skill_field "${sid}" "local_source_path")"
+    local_src="${CREATOR_KIT_REPO_ROOT}/${local_rel}"
     if [ ! -f "${local_src}/SKILL.md" ]; then
       log_error "Custom skill source missing SKILL.md at '${local_src}'."
       FAILED_COUNT=$((FAILED_COUNT + 1))
@@ -214,9 +268,7 @@ install_one_skill() {
       return 0
     fi
 
-    local slug purpose tmp_clone_parent clone_dir clone_url
-    slug="$(get_skill_field "${sid}" "upstream_skill_slug")"
-    purpose="$(get_skill_field "${sid}" "purpose")"
+    local tmp_clone_parent clone_dir clone_url
     tmp_clone_parent="$(mktemp -d "${TMPDIR:-/tmp}/creator-kit-git-skill.XXXXXX")"
     clone_dir="${tmp_clone_parent}/${sid}"
     clone_url="${repo}"
@@ -298,9 +350,9 @@ PY
 
   # Method B & C: Upstream third-party skill via Vercel Skills CLI or dedicated CLI
   if [ "${SCOPE}" = "global" ]; then
-    cmd="$(get_skill_field "${sid}" "install_command_global")"
+    cmd="${cmd_global}"
   else
-    cmd="$(get_skill_field "${sid}" "install_command_project")"
+    cmd="${cmd_project}"
   fi
 
   if [ "${method}" = "vercel-skills-cli" ] && [ "${AGENT}" != "antigravity" ] && [ -n "${cmd}" ]; then
@@ -330,6 +382,22 @@ PY
   log_info "Installing '${sid}' from upstream (${repo})..."
   mkdir -p "${SKILLS_DIR}"
   if (cd "${PROJECT_DIR}" && eval "${cmd}"); then
+    if [ ! -f "${dest_dir}/SKILL.md" ]; then
+      local leg_dir
+      leg_dir="$(resolve_legacy_skills_dir "${SCOPE}" "${PROJECT_DIR}" "${AGENT}")"
+      for alt in "${leg_dir}" "${HOME}/.agents/skills"; do
+        if [ -n "${alt}" ] && [ -f "${alt}/${sid}/SKILL.md" ]; then
+          rm -rf "${dest_dir}"
+          cp -RL "${alt}/${sid}" "${dest_dir}"
+          break
+        fi
+      done
+    fi
+    if [ ! -f "${dest_dir}/SKILL.md" ]; then
+      log_error "Installer exited 0 for '${sid}' but '${dest_dir}/SKILL.md' was not created."
+      FAILED_COUNT=$((FAILED_COUNT + 1))
+      return 0
+    fi
     record_managed_skill "${SKILLS_DIR}" "${sid}" "${repo}" "${method}" "${SCOPE}" "${AGENT}"
     log_ok "Installed '${sid}' (${AGENT}, ${SCOPE} scope)"
     INSTALLED_COUNT=$((INSTALLED_COUNT + 1))
@@ -339,9 +407,12 @@ PY
   fi
 }
 
-for sid in ${SKILL_IDS}; do
-  install_one_skill "${sid}"
-done
+while IFS=$'\x1f' read -r sid status method repo deps local_rel slug purpose cmd_global cmd_project; do
+  [ -n "${sid}" ] || continue
+  install_one_skill "${sid}" "${status}" "${method}" "${repo}" "${deps}" "${local_rel}" "${slug}" "${purpose}" "${cmd_global}" "${cmd_project}"
+done <<EOF
+${SKILL_ROWS}
+EOF
 
 echo ""
 log_info "Summary: installed=${INSTALLED_COUNT}, skipped=${SKIPPED_COUNT}, failed=${FAILED_COUNT}"
