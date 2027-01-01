@@ -114,7 +114,7 @@ copy_runtime_only() {
   local src="$1"
   local dst="$2"
   mkdir -p "${dst}"
-  for item in creator-kit creator-kit.cmd creator-kit.ps1 package.json LICENSE THIRD_PARTY_NOTICES.md assets bin catalog config docs mcp packages plugins scripts skills templates workflows; do
+  for item in creator-kit creator-kit.cmd creator-kit.ps1 package.json LICENSE THIRD_PARTY_NOTICES.md assets catalog docs mcp packages plugins scripts skills templates workflows; do
     if [ -e "${src}/${item}" ]; then
       cp -R "${src}/${item}" "${dst}/${item}"
     fi
@@ -143,7 +143,7 @@ elif command -v git >/dev/null 2>&1; then
   git clone --quiet --depth 1 --filter=blob:none --sparse --branch "${REF}" "${REPO_URL}.git" "${TMP_WORK}/repo"
   (
     cd "${TMP_WORK}/repo"
-    git sparse-checkout set --cone .agents/skills assets bin catalog config docs mcp packages plugins scripts skills templates workflows >/dev/null 2>&1 || true
+    git sparse-checkout set --cone .agents/skills assets catalog docs mcp packages plugins scripts skills templates workflows >/dev/null 2>&1 || true
   )
   INSTALL_COMMIT="$(git -C "${TMP_WORK}/repo" rev-parse --short HEAD 2>/dev/null || echo "git")"
   copy_runtime_only "${TMP_WORK}/repo" "${STAGE_DIR}"
@@ -172,7 +172,7 @@ EOF
 rm -rf "${INSTALL_DIR}"
 mkdir -p "$(dirname "${INSTALL_DIR}")"
 mv "${STAGE_DIR}" "${INSTALL_DIR}"
-chmod +x "${INSTALL_DIR}/creator-kit" "${INSTALL_DIR}/bin/creator-kit" "${INSTALL_DIR}/scripts/"*.sh 2>/dev/null || true
+chmod +x "${INSTALL_DIR}/creator-kit" "${INSTALL_DIR}/scripts/"*.sh 2>/dev/null || true
 
 mkdir -p "${BIN_DIR}"
 cat > "${BIN_DIR}/creator-kit" <<EOF
@@ -205,6 +205,6 @@ if [ ${#PASSTHROUGH_ARGS[@]} -gt 0 ]; then
   exec "${BIN_DIR}/creator-kit" "${PASSTHROUGH_ARGS[@]}"
 fi
 
-printf '\nReady! Run from any project directory to launch the interactive TUI:\n'
+printf '\nReady! Run from any project directory to launch first-time setup & the interactive TUI:\n'
 printf '  creator-kit\n'
-printf '  creator-kit install --pack superpowers --agent antigravity --scope global\n'
+printf '  creator-kit install --pack autopilot --agent antigravity --scope global\n'

@@ -5,6 +5,21 @@
 
 export const PLAYBOOKS = [
   {
+    id: "autopilot-discovery",
+    title: "0. Automatic Skill Discovery & Project Bootstrap",
+    pack: "autopilot",
+    when: "Starting any new conversation or repo so your AI agent automatically discovers & installs required CreatorKit skills.",
+    sequence: [
+      "creator-kit-autopilot   -> Installed once (global by default); inspects repo + task",
+      "creator-kit prefs --json  -> Reads your default agent, scope, and skills directory",
+      "creator-kit recommend --project-dir . --query '<task>' --json -> Builds executionPlan (installed vs missing)",
+      "Ask user to run skills    -> Confirms running required skills, auto-installing any missing ones first",
+      "creator-kit install ...   -> Auto-installs missing verified skills via --copy; skips already-installed ones",
+      "Read & run SKILL.md       -> Loads each required SKILL.md and executes the playbook sequence",
+    ],
+    avoid: "Never overwrite unmanaged existing skills or install tools/MCPs via install --skill.",
+  },
+  {
     id: "feature-delivery",
     title: "1. End-to-End Software Feature (Zero-Bug Workflow)",
     pack: "superpowers + archify + caveman",
@@ -106,6 +121,7 @@ export const PLAYBOOKS = [
 ];
 
 export const PACK_TIPS = {
+  autopilot: "Install 'creator-kit-autopilot' (and optionally 'creator-kit-stack-advisor') once globally so AI agents automatically inspect your project and install needed CreatorKit skills on demand.",
   superpowers: "Start with 'brainstorming' or 'writing-plans'; use 'systematic-debugging' for bugs and 'verification-before-completion' before every commit.",
   anthropics: "Invoke by file type ('create an .xlsx financial model', 'build a .pptx deck', 'edit this .docx') or 'create a new skill / MCP server'.",
   "ui-ux-pro-max": "Ask the agent to run ui-ux-pro-max search first to pick a domain-matched palette, typography, and UX checklist before writing CSS.",
@@ -121,5 +137,5 @@ export const PACK_TIPS = {
   documentation: "Run 'creator-kit-project-documentation' after major changes to keep README, ARCHITECTURE, and env-var docs true to code.",
   animation: "Use 'manim-development' for math/diagrams and 'remotion-best-practices' for React motion graphics.",
   "blender-3d": "Use 'procedural-blender-animation' as pilot for new 3D scenes; use 'blender-web-gpu' when preparing existing .blend projects for remote L4 GPUs.",
-  "video-pipeline": "Always start with 'video-orchestrator' or './creator-kit new \"Title\"' so every stage follows the 10-stage approval workflow.",
+  "video-pipeline": "Start with 'video-orchestrator' to follow the 10-stage guiding workflow (research -> script -> storyboard -> Manim/Remotion/Blender -> audio -> Resolve -> QC -> Obsidian).",
 };

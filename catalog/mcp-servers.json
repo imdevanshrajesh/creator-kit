@@ -17,6 +17,10 @@
       "repository": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
       "license": "BSD-3-Clause (changed in v1.17.0)",
       "latest_version": "v1.17.0 (2026-12-17)",
+      "description": "Controls and inspects a live Chrome browser via Chrome DevTools Protocol: DOM/CSS inspection, console logs, network requests, screenshots, and Core Web Vitals performance traces.",
+      "when_to_use": "Use when debugging frontend UI, inspecting computed styles, checking browser console/network errors, verifying responsive layouts, or profiling web performance.",
+      "tags": ["browser", "devtools", "chrome", "dom", "css", "network", "performance", "frontend", "debugging"],
+      "pairs_with_skills": ["hallmark", "ui-ux-pro-max", "design-taste-frontend", "systematic-debugging"],
       "dependencies": [
         "node>=20",
         "npx",
@@ -46,6 +50,10 @@
       "repository": "https://github.com/microsoft/playwright-mcp",
       "license": "Apache-2.0",
       "latest_version": "latest (@playwright/mcp@latest; also bundled in playwright >=v1.62.0 as 'npx playwright mcp')",
+      "description": "Official Microsoft Playwright MCP server providing accessibility-tree browser automation, multi-step UI interaction, form testing, screenshots, and console verification.",
+      "when_to_use": "Use when automating end-to-end web app flows, verifying interactive React/Next.js components in a headless browser, or running UI regression checks.",
+      "tags": ["browser", "playwright", "testing", "e2e", "automation", "ui", "frontend", "qa"],
+      "pairs_with_skills": ["webapp-testing", "hallmark", "test-driven-development"],
       "dependencies": [
         "node>=20",
         "npx"
@@ -79,6 +87,10 @@
       "official_docs": "https://www.blender.org/lab/mcp-server/",
       "license": "GPL-3.0-or-later",
       "latest_version": "v1.0.2 (MCP server) / v1.0.0 (Blender Add-on, Blender >=5.1.0)",
+      "description": "Official Blender Lab MCP server connecting AI agents to a live Blender >=5.1.0 session to inspect scenes, execute Blender Python (bpy), capture viewport renders, and iterate on 3D assets.",
+      "when_to_use": "Use when building, inspecting, lighting, animating, or debugging 3D scenes in Blender (.blend files, bpy scripting, or CreatorKit 3D pipeline).",
+      "tags": ["blender", "3d", "animation", "bpy", "rendering", "viewport", "cycles", "eevee"],
+      "pairs_with_skills": ["procedural-blender-animation", "blender-web-gpu", "video-blender-animator"],
       "dependencies": [
         "uv / uvx",
         "Python >=3.10",
@@ -114,6 +126,10 @@
       "repository": "https://github.com/INSANE0777/Awwwards-mcp",
       "license": "MIT",
       "latest_version": "latest (npx awwwards-mcp)",
+      "description": "Searches curated Awwwards sites, captures screenshots, and extracts concrete design DNA including color tokens, typography scales, layout structure, and scroll motion.",
+      "when_to_use": "Use when designing high-craft websites, landing pages, or portfolios and wanting real-world award-winning design references, tokens, and motion patterns.",
+      "tags": ["design", "awwwards", "ui", "tokens", "motion", "typography", "frontend", "inspiration"],
+      "pairs_with_skills": ["ui-ux-pro-max", "design-system", "design-taste-frontend", "frontend-design"],
       "dependencies": [
         "node>=22.13",
         "npx"
@@ -149,6 +165,10 @@
       "official_docs": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem",
       "license": "MIT",
       "latest_version": "latest (@modelcontextprotocol/server-filesystem)",
+      "description": "Official MCP filesystem server providing scoped, directory-sandboxed file read, write, move, search, and metadata operations inside explicit repository roots.",
+      "when_to_use": "Use when an agent environment lacks native workspace file tools or needs explicit sandboxed directory access scoped to a single repository.",
+      "tags": ["filesystem", "files", "coding", "search", "sandbox", "mcp"],
+      "pairs_with_skills": ["creator-kit-project-documentation", "executing-plans", "surgical-patch"],
       "dependencies": [
         "node>=20",
         "npx"
@@ -184,6 +204,10 @@
       "official_docs": "https://pypi.org/project/mcp-server-git/",
       "license": "MIT",
       "latest_version": "latest (mcp-server-git via uvx)",
+      "description": "Official MCP reference Git server providing structured tools for git status, diffs, commits, branch history, and log inspection on local repositories.",
+      "when_to_use": "Use when reviewing diffs, inspecting commit history, preparing PR summaries, or working in git worktrees without raw shell git invocations.",
+      "tags": ["git", "diff", "commits", "branches", "code-review", "coding"],
+      "pairs_with_skills": ["requesting-code-review", "using-git-worktrees", "finishing-a-development-branch", "archify-pr"],
       "dependencies": [
         "uv / uvx",
         "Python >=3.10",
@@ -217,6 +241,10 @@
       "official_docs": "https://github.com/github/github-mcp-server#readme",
       "license": "MIT",
       "latest_version": "latest (ghcr.io/github/github-mcp-server)",
+      "description": "Official GitHub MCP server (Docker stdio) for reading repositories, triaging issues, inspecting pull requests, and reviewing CI/GitHub metadata.",
+      "when_to_use": "Use when interacting with GitHub issues, pull requests, branches, or remote repository files during code review or release workflows.",
+      "tags": ["github", "pr", "issues", "repos", "ci", "code-review"],
+      "pairs_with_skills": ["requesting-code-review", "receiving-code-review", "archify-pr"],
       "dependencies": [
         "docker"
       ],
@@ -260,6 +288,10 @@
       "official_docs": "https://www.npmjs.com/package/@upstash/context7-mcp",
       "license": "MIT",
       "latest_version": "latest (@upstash/context7-mcp)",
+      "description": "Upstash Context7 MCP server that fetches up-to-date, version-accurate official documentation and code examples for libraries and frameworks directly into agent context.",
+      "when_to_use": "Use when building with fast-moving frameworks (Next.js, React, Tailwind, Supabase, Manim, Remotion, Playwright) to prevent outdated or hallucinated APIs.",
+      "tags": ["docs", "documentation", "libraries", "api", "nextjs", "react", "typescript", "python"],
+      "pairs_with_skills": ["writing-plans", "executing-plans", "remotion-best-practices", "manim-development"],
       "dependencies": [
         "node>=20",
         "npx"
@@ -293,6 +325,10 @@
       "official_docs": "https://www.npmjs.com/package/@modelcontextprotocol/server-sequential-thinking",
       "license": "MIT",
       "latest_version": "latest (@modelcontextprotocol/server-sequential-thinking)",
+      "description": "Official MCP reference server for structured, step-by-step problem decomposition, hypothesis revision, and architectural trade-off analysis.",
+      "when_to_use": "Use when debugging complex multi-file bugs, planning refactors, or evaluating architecture trade-offs step by step.",
+      "tags": ["reasoning", "planning", "debugging", "architecture", "refactoring"],
+      "pairs_with_skills": ["systematic-debugging", "writing-plans", "grill-me", "improve-codebase-architecture"],
       "dependencies": [
         "node>=20",
         "npx"

@@ -52,6 +52,8 @@ export function validateToolsCatalog(data) {
     assert(isNonEmptyString(t.category), `tool '${t.id}' missing 'category'`);
     assert(isNonEmptyString(t.type), `tool '${t.id}' missing 'type'`);
     assert(isNonEmptyString(t.license), `tool '${t.id}' missing 'license'`);
+    assert(isNonEmptyString(t.description), `tool '${t.id}' missing 'description'`);
+    assert(isNonEmptyString(t.when_to_use), `tool '${t.id}' missing 'when_to_use'`);
   }
   return data;
 }
@@ -67,6 +69,8 @@ export function validateMcpCatalog(data) {
     assert(isNonEmptyString(m.name), `mcp '${m.id}' missing 'name'`);
     assert(isNonEmptyString(m.category), `mcp '${m.id}' missing 'category'`);
     assert(isValidHttpUrl(m.repository), `mcp '${m.id}' has invalid repository URL`);
+    assert(isNonEmptyString(m.description), `mcp '${m.id}' missing 'description'`);
+    assert(isNonEmptyString(m.when_to_use), `mcp '${m.id}' missing 'when_to_use'`);
     assert(m.mcp_config && typeof m.mcp_config === "object", `mcp '${m.id}' missing 'mcp_config'`);
   }
   return data;

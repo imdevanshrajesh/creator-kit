@@ -9,52 +9,28 @@ The user is the final decision-maker. The agent is a production assistant.
 ## 2. Before Starting Work
 
 1. Read this file.
-2. Read `config/creator-kit.config.json`.
-3. Identify the current project using the user's instructions.
-4. Read the relevant skill in `.agents/skills/`.
-5. Check existing project files before creating or modifying anything.
-
-Do not assume a project exists. Use the project manager to check.
+2. Identify the active repository and user task.
+3. Read the relevant skill in `.agents/skills/` or `skills/` (or run `creator-kit recommend` / `creator-kit catalog`).
+4. Check existing project files before creating or modifying anything.
 
 ## 3. Available Commands
 
-Use the main CLI from the repository root:
+CreatorKit Studio is a TUI-first AI developer stack, skills/MCP manager, and cross-platform system tool plugin manager:
 
 ```bash
-python3 scripts/creator.py help
-```
-
-Common commands:
-
-```bash
-python3 scripts/creator.py new "Video Title"
-python3 scripts/creator.py projects
-python3 scripts/creator.py status PROJECT_ID
-python3 scripts/creator.py tools
-python3 scripts/creator.py workflow status PROJECT_ID
-python3 scripts/creator.py scenes list PROJECT_ID
-python3 scripts/creator.py assets list PROJECT_ID
-python3 scripts/creator.py audio list PROJECT_ID
-python3 scripts/creator.py archive check
-python3 scripts/creator.py archive archive PROJECT_ID
-```
-
-For command-specific options, inspect the relevant script or its help output.
-
-### Developer Stack, Tool Plugins, Skills & TUI Commands
-
-CreatorKit Studio also bundles a cross-platform skills/stack & tool-plugin TUI/CLI (`./creator-kit`), a Go plugin CLI (`cmd/`, `plugins/*.yaml`), validated catalogs (`catalog/*.json`), shared workspace packages (`packages/*`), local security scripts (`tools/security/`), and engineering workflows (`workflows/`):
-
-```bash
-./creator-kit                                 # Launch full-screen CreatorKit Studio TUI
-./creator-kit install --pack superpowers      # Install a skill pack cleanly with --copy
+./creator-kit                                 # Launch full-screen CreatorKit Studio TUI (prompts First-Time Setup on initial run)
+./creator-kit setup                           # Re-run setup (default agent, global/project scope, autopilot skills)
+./creator-kit prefs --json                    # Inspect saved default agent, scope & skills dir
+./creator-kit catalog --query "..." --json    # Search skills, packs, MCPs, tools & playbooks
+./creator-kit recommend --project-dir .       # Detect repo signals & recommend/auto-install skills
+./creator-kit install --pack autopilot        # Install auto-discovery skills (--copy)
 ./creator-kit verify                          # Validate host deps, catalogs & skills
 ./creator-kit repair                          # Auto-fix broken or symlinked skills
 ./creator-kit mcp install blender-mcp         # Merge an MCP server into mcp_config.json
 ./creator-kit plugin list                     # List all 13 YAML system tool plugins
 ./creator-kit plugin run git version          # Run a plugin command
 ./creator-kit docker-sandbox status           # Check Docker Sandboxes (sbx)
-npm run validate:catalogue                    # Validate all 5 JSON catalogs
+npm run validate:catalogue                    # Validate all 6 JSON catalogs
 ./tests/run_tests.sh                          # Run isolated automated test suite
 ```
 
@@ -68,7 +44,8 @@ Use the relevant skill for each production stage.
 
 | Production task | Skill |
 |---|---|
-| Coordinate complete production | video-orchestrator |
+| Auto-discover & install needed skills | `creator-kit-autopilot`, `creator-kit-stack-advisor` |
+| Guide complete video creation | `video-orchestrator` |
 | Research and source verification | video-research |
 | Script writing | video-scriptwriter |
 | Storyboard and scene planning | video-storyboard |
@@ -177,11 +154,7 @@ Never publish a video automatically.
 
 ## 12. Obsidian
 
-The Obsidian vault location must come from:
-
-`config/creator-kit.config.json`
-
-Never hardcode a vault path.
+Ask the user for their Obsidian vault path before archiving; never hardcode a personal vault path.
 
 Archive only after the user has reviewed the project.
 

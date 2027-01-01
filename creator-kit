@@ -16,13 +16,6 @@ if [ "$(uname -s 2>/dev/null || true)" = "Darwin" ]; then
   export PATH
 fi
 
-# Route video production pipeline subcommands directly to scripts/creator.py
-case "${1:-}" in
-  new|projects|status|workflow|approve|scenes|render|assets|audio|media|archive|tools|config)
-    exec python3 "${REPO_ROOT}/scripts/creator.py" "$@"
-    ;;
-esac
-
 # Prefer the unified cross-platform Node.js CLI when Node.js is available
 if command -v node >/dev/null 2>&1 && [ -f "${REPO_ROOT}/scripts/creator_stack.mjs" ] && [ "${CREATOR_KIT_FORCE_BASH:-${BUILDKRE_FORCE_BASH:-0}}" != "1" ]; then
   exec node "${REPO_ROOT}/scripts/creator_stack.mjs" "$@"
@@ -67,9 +60,6 @@ Stack & Skills Subcommands:
   verify [ARGS...]      Run ./scripts/verify.sh
   update [ARGS...]      Run ./scripts/update.sh
   uninstall [ARGS...]   Run ./scripts/uninstall.sh
-
-Video Production Subcommands (via scripts/creator.py):
-  new | projects | status | workflow | approve | scenes | render | assets | audio | media | archive | tools | config
 
 Interactive Flow:
   Select Operation (Global Install | Project Install)

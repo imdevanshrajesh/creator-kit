@@ -1,6 +1,6 @@
 # 📚 Agent Skills Catalog
 
-Single source of truth: [`catalog/skills.json`](../catalog/skills.json) (**139 verified skills** across **16 curated packs**).
+Single source of truth: [`catalog/skills.json`](../catalog/skills.json) (**141 verified skills** across **17 curated packs**).
 
 For usage recipes, exact prompts, and pro skill pairings, read **[`docs/skills-guide.md`](skills-guide.md)**.
 
@@ -20,10 +20,11 @@ For usage recipes, exact prompts, and pro skill pairings, read **[`docs/skills-g
 - **Zero silent overwrites**: Existing unmanaged skills in target directories are never overwritten or deleted.
 - **Batched repo installs**: Installing a pack (`--pack superpowers` or `--pack marketingskills`) batches all skills from that repo into a single clone.
 
-## Curated Skill Packs (16 Packs · 139 Skills)
+## Curated Skill Packs (17 Packs · 141 Skills)
 
 | Pack ID | Skills | Category Focus | Source | Quick Install |
 | :--- | :---: | :--- | :--- | :--- |
+| `autopilot` | 2 | AI Auto-Discovery & Stack Advisor | Local (`skills/autopilot/`) | `creator-kit install --pack autopilot --scope global` |
 | `superpowers` | 15 | Planning & Engineering | [obra/superpowers](https://github.com/obra/superpowers) | `creator-kit install --pack superpowers` |
 | `anthropics` | 14 | Office, Docs, Skills, MCP & UI | [anthropics/skills](https://github.com/anthropics/skills) | `creator-kit install --pack anthropics` |
 | `ui-ux-pro-max` | 7 | Design Systems & UX | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | `creator-kit install --pack ui-ux-pro-max` |

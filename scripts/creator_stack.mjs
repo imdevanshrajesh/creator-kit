@@ -46,6 +46,16 @@ import {
   removeManagedSkillRecord,
   resolveMcpConfigPath,
 } from "../packages/core/index.mjs";
+import {
+  loadPreferences,
+  resetPreferences,
+  savePreferences,
+} from "../packages/core/preferences.mjs";
+import {
+  recommendForProject,
+  searchCatalog,
+} from "../packages/core/recommend.mjs";
+import { PLAYBOOKS } from "../packages/tui/playbooks.mjs";
 import { runTui } from "../packages/tui/index.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -95,6 +105,10 @@ Interactive Options:
 
 Stack & Skills Subcommands:
   tui                        Launch the full-screen interactive TUI
+  setup                      Run first-time or interactive preferences setup
+  prefs <show|set|reset>     Read or update saved agent/scope preferences (--json supported)
+  catalog [OPTIONS]          Search CreatorKit Studio skills, packs, MCPs, tools & playbooks
+  recommend [OPTIONS]        Analyze a project & recommend/auto-install matching skills (--install)
   install [ARGS...]          Install skills (--all | --pack <name> | --category <name> | --skill <id1,id2>)
   verify [ARGS...]           Verify environment, shared catalogs, and installed skills
   repair [ARGS...]           Repair broken/symlinked/missing skills and stale manifest records
@@ -105,10 +119,6 @@ Stack & Skills Subcommands:
   plugin <action>            Manage system tool plugins (list | run | install | cleanup | clear-failed)
   upgrade / self-update      Update CreatorKit Studio itself from GitHub (--check | --ref <branch> | --dry-run)
   self-uninstall             Remove the global ~/.creator-kit CLI runtime and shim
-
-Video Production Subcommands (via scripts/creator.py):
-  new | projects | status | workflow | approve | scenes | render
-  assets | audio | media | archive | tools | config
 
 Common Subcommand Options:
   --agent <id>          antigravity (default), codex, opencode, or claude-code
@@ -125,6 +135,7 @@ function parseFlags(args, { allowSelection = false, allowForce = false } = {}) {
     agent: "antigravity",
     scope: "project",
     projectDir: process.cwd(),
+    skillsDir: "",
     dryRun: false,
     force: false,
     help: false,
@@ -171,6 +182,12 @@ function parseFlags(args, { allowSelection = false, allowForce = false } = {}) {
       opts.projectDir = args[++i] || "";
       if (!opts.projectDir) {
         logError("--project-dir requires a directory path");
+        process.exit(1);
+      }
+    } else if (a === "--skills-dir") {
+      opts.skillsDir = args[++i] || "";
+      if (!opts.skillsDir) {
+        logError("--skills-dir requires a directory path");
         process.exit(1);
       }
     } else if (a === "--dry-run") {
@@ -294,12 +311,14 @@ function runInstall(args) {
   }
 
   const projectDir = path.resolve(opts.projectDir);
-  const skillsDir = resolveSkillsDir(
-    opts.scope,
-    projectDir,
-    opts.agent,
-    catalogue.compatibility
-  );
+  const skillsDir = opts.skillsDir
+    ? path.resolve(expandTilde(opts.skillsDir))
+    : resolveSkillsDir(
+        opts.scope,
+        projectDir,
+        opts.agent,
+        catalogue.compatibility
+      );
   const legacyDir = resolveLegacySkillsDir(opts.scope, projectDir, opts.agent);
   const fallbackDirs = [
     legacyDir,
@@ -576,12 +595,14 @@ function runVerify(args) {
   }
 
   const projectDir = path.resolve(opts.projectDir);
-  const skillsDir = resolveSkillsDir(
-    opts.scope,
-    projectDir,
-    opts.agent,
-    catalogue.compatibility
-  );
+  const skillsDir = opts.skillsDir
+    ? path.resolve(expandTilde(opts.skillsDir))
+    : resolveSkillsDir(
+        opts.scope,
+        projectDir,
+        opts.agent,
+        catalogue.compatibility
+      );
   const legacyDir = resolveLegacySkillsDir(opts.scope, projectDir, opts.agent);
 
   console.log(`\n=== 4. Installed Skills Audit (${opts.agent}, ${opts.scope} scope) ===`);
@@ -643,12 +664,14 @@ function runUpdate(args) {
   }
   const catalogue = getCatalogue();
   const projectDir = path.resolve(opts.projectDir);
-  const skillsDir = resolveSkillsDir(
-    opts.scope,
-    projectDir,
-    opts.agent,
-    catalogue.compatibility
-  );
+  const skillsDir = opts.skillsDir
+    ? path.resolve(expandTilde(opts.skillsDir))
+    : resolveSkillsDir(
+        opts.scope,
+        projectDir,
+        opts.agent,
+        catalogue.compatibility
+      );
   if (!fs.existsSync(manifestPath(skillsDir))) {
     logInfo(`No Creator Kit manifest found in '${skillsDir}'. Nothing to update.`);
     return 0;
@@ -705,12 +728,14 @@ function runUninstall(args) {
 
   const catalogue = getCatalogue();
   const projectDir = path.resolve(opts.projectDir);
-  const skillsDir = resolveSkillsDir(
-    opts.scope,
-    projectDir,
-    opts.agent,
-    catalogue.compatibility
-  );
+  const skillsDir = opts.skillsDir
+    ? path.resolve(expandTilde(opts.skillsDir))
+    : resolveSkillsDir(
+        opts.scope,
+        projectDir,
+        opts.agent,
+        catalogue.compatibility
+      );
   const legacyDir = resolveLegacySkillsDir(opts.scope, projectDir, opts.agent);
 
   let targets = [];
@@ -1292,12 +1317,12 @@ function printBanner() {
 
 async function promptScopeProjectAgent(prompter, catalogue, dryRunFlag) {
   console.error(`\n${C.bold}${C.cyan}Select Operation Scope${C.reset}`);
-  console.error(`  ${C.bold}1)${C.reset} Global Install   ${C.dim}(install across your user profile)${C.reset}`);
+  console.error(`  ${C.bold}1)${C.reset} Global Install   ${C.dim}(default — install across your user profile)${C.reset}`);
   console.error(`  ${C.bold}2)${C.reset} Project Install  ${C.dim}(install inside a specific repository)${C.reset}\n`);
 
   let scope = "";
   while (!scope) {
-    const choice = (await prompter.ask("Choose scope (1-2)", "2")).toLowerCase();
+    const choice = (await prompter.ask("Choose scope (1-2)", "1")).toLowerCase();
     if (choice === "1" || choice === "global") scope = "global";
     else if (choice === "2" || choice === "project") scope = "project";
     else logWarn(`Invalid choice '${choice}'. Enter 1 or 2.`);
@@ -1513,12 +1538,11 @@ async function runInteractive(dryRunFlag) {
     console.error(`  ${C.bold}5.${C.reset} Applications Catalogue ${C.dim}(Browse curated official desktop & web apps)${C.reset}`);
     console.error(`  ${C.bold}6.${C.reset} Manage Installations   ${C.dim}(Update or uninstall Creator Kit-managed skills)${C.reset}`);
     console.error(`  ${C.bold}7.${C.reset} Verify Environment     ${C.dim}(Check dependencies, catalogs & skills)${C.reset}`);
-    console.error(`  ${C.bold}8.${C.reset} Documentation          ${C.dim}(View local docs, video pipeline & web info)${C.reset}`);
-    console.error(`  ${C.bold}9.${C.reset} Video Production CLI   ${C.dim}(Show CreatorKit Studio 10-stage video pipeline help)${C.reset}`);
-    console.error(`  ${C.bold}10.${C.reset} Tool Plugins (OneApp) ${C.dim}(List & run cross-platform system tool YAML plugins)${C.reset}`);
+    console.error(`  ${C.bold}8.${C.reset} Documentation          ${C.dim}(View local docs & skills guides)${C.reset}`);
+    console.error(`  ${C.bold}9.${C.reset} Tool Plugins (OneApp)  ${C.dim}(List & run cross-platform system tool YAML plugins)${C.reset}`);
     console.error(`  ${C.bold}0.${C.reset} Exit\n`);
 
-    const choice = (await prompter.ask("Select an option (0-10)", "1")).toLowerCase();
+    const choice = (await prompter.ask("Select an option (0-9)", "1")).toLowerCase();
 
     if (choice === "0" || choice === "q" || choice === "exit") {
       logInfo("Goodbye.");
@@ -1619,15 +1643,7 @@ async function runInteractive(dryRunFlag) {
       return 0;
     }
 
-    if (choice === "9" || choice === "video") {
-      const pyBin = process.platform === "win32" ? "python" : "python3";
-      const res = spawnSync(pyBin, [path.join(REPO_ROOT, "scripts", "creator.py"), "help"], {
-        stdio: "inherit",
-      });
-      return res.status || 0;
-    }
-
-    if (choice === "10" || choice === "plugin" || choice === "plugins") {
+    if (choice === "9" || choice === "plugin" || choice === "plugins") {
       return runPluginSubcommand(["list"]);
     }
 
@@ -1638,21 +1654,396 @@ async function runInteractive(dryRunFlag) {
   }
 }
 
-const VIDEO_COMMANDS = new Set([
-  "new",
-  "projects",
-  "status",
-  "workflow",
-  "approve",
-  "scenes",
-  "render",
-  "assets",
-  "audio",
-  "media",
-  "archive",
-  "tools",
-  "config",
-]);
+function runPrefsSubcommand(args) {
+  const jsonOut = args.includes("--json");
+  const clean = args.filter((a) => a !== "--json");
+  const action = clean[0] && !clean[0].startsWith("--") ? clean[0] : "show";
+  const catalogue = getCatalogue();
+
+  if (action === "help" || clean.includes("--help") || clean.includes("-h")) {
+    console.log(
+      "Usage: ./creator-kit prefs [show | set --agent <id> --scope <global|project> [--project-dir <path>] [--custom-skills-dir <path>] | reset] [--json]"
+    );
+    return 0;
+  }
+
+  if (action === "reset") {
+    const removed = resetPreferences();
+    if (jsonOut) {
+      console.log(JSON.stringify({ reset: true, removed }, null, 2));
+    } else {
+      logOk(removed ? "Preferences reset." : "No saved preferences file found.");
+    }
+    return 0;
+  }
+
+  if (action === "set") {
+    let agent;
+    let scope;
+    let projectDir;
+    let customSkillsDir;
+    for (let i = 1; i < clean.length; i += 1) {
+      const a = clean[i];
+      if (a === "--agent") agent = clean[++i] || "";
+      else if (a === "--scope") scope = clean[++i] || "";
+      else if (a === "--project-dir") projectDir = path.resolve(expandTilde(clean[++i] || ""));
+      else if (a === "--custom-skills-dir") customSkillsDir = clean[++i] || "";
+      else {
+        logError(`Unknown option for prefs set: ${a}`);
+        return 1;
+      }
+    }
+    const updates = { first_run_completed: true };
+    if (agent) updates.default_agent = agent;
+    if (scope) updates.default_scope = scope;
+    if (projectDir !== undefined) updates.default_project_dir = projectDir;
+    if (customSkillsDir !== undefined) updates.custom_skills_dir = customSkillsDir;
+    const saved = savePreferences(updates);
+    if (jsonOut) {
+      console.log(JSON.stringify({ path: saved.path, preferences: saved.data }, null, 2));
+    } else {
+      logOk(`Saved preferences -> ${saved.path}`);
+    }
+    return 0;
+  }
+
+  const loaded = loadPreferences();
+  const effectiveProject = loaded.data.default_project_dir || process.cwd();
+  const skillsDir =
+    loaded.data.custom_skills_dir ||
+    resolveSkillsDir(
+      loaded.data.default_scope,
+      effectiveProject,
+      loaded.data.default_agent,
+      catalogue.compatibility
+    );
+  const mcpConfigPath = resolveMcpConfigPath(
+    loaded.data.default_scope,
+    effectiveProject,
+    loaded.data.default_agent,
+    catalogue.compatibility
+  );
+
+  if (jsonOut) {
+    console.log(
+      JSON.stringify(
+        {
+          exists: loaded.exists,
+          path: loaded.path,
+          preferences: loaded.data,
+          resolved: {
+            agent: loaded.data.default_agent,
+            scope: loaded.data.default_scope,
+            projectDir: effectiveProject,
+            skillsDir,
+            mcpConfigPath,
+          },
+        },
+        null,
+        2
+      )
+    );
+    return 0;
+  }
+
+  console.log(`\n${C.bold}${C.cyan}── CreatorKit Studio Preferences ──${C.reset}`);
+  console.log(`  Prefs File   : ${loaded.path} (${loaded.exists ? "saved" : "defaults"})`);
+  console.log(`  First Setup  : ${loaded.data.first_run_completed ? "completed" : "pending"}`);
+  console.log(`  Agent        : ${loaded.data.default_agent}`);
+  console.log(`  Scope        : ${loaded.data.default_scope}`);
+  console.log(`  Skills Dir   : ${skillsDir}`);
+  console.log(`  MCP Config   : ${mcpConfigPath}`);
+  return 0;
+}
+
+function runCatalogSubcommand(args) {
+  let query = "";
+  let pack = "";
+  let category = "";
+  let showMcps = false;
+  let showTools = false;
+  let showPlaybooks = false;
+  let jsonOut = false;
+
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i];
+    if (a === "--query" || a === "-q") query = args[++i] || "";
+    else if (a === "--pack") pack = args[++i] || "";
+    else if (a === "--category") category = args[++i] || "";
+    else if (a === "--mcps") showMcps = true;
+    else if (a === "--tools") showTools = true;
+    else if (a === "--playbooks") showPlaybooks = true;
+    else if (a === "--json") jsonOut = true;
+    else if (a === "--help" || a === "-h") {
+      console.log(
+        "Usage: ./creator-kit catalog [--query <text>] [--pack <id>] [--category <name>] [--mcps] [--tools] [--playbooks] [--json]"
+      );
+      return 0;
+    } else if (!a.startsWith("-") && !query) {
+      query = a;
+    } else {
+      logError(`Unknown option for catalog: ${a}`);
+      return 1;
+    }
+  }
+
+  const catalogue = getCatalogue();
+  const res = searchCatalog(catalogue, { query, pack, category });
+  const playbooks = query
+    ? PLAYBOOKS.filter((pb) =>
+        `${pb.title} ${pb.pack} ${pb.when} ${pb.sequence.join(" ")}`
+          .toLowerCase()
+          .includes(query.toLowerCase())
+      )
+    : PLAYBOOKS;
+
+  if (jsonOut) {
+    console.log(
+      JSON.stringify(
+        {
+          query,
+          packs: res.packs.map((p) => ({
+            id: p.id,
+            name: p.name,
+            description: p.description,
+            when_to_use: p.when_to_use,
+            tags: p.tags,
+            recommended_mcps: p.recommended_mcps,
+          })),
+          skills: res.skills.map((s) => ({
+            id: s.id,
+            name: s.name,
+            pack: s.pack,
+            category: s.category,
+            status: s.status,
+            purpose: s.purpose,
+            when_to_use: s.when_to_use,
+            tags: s.tags,
+          })),
+          mcps: res.mcps.map((m) => ({
+            id: m.id,
+            name: m.name,
+            category: m.category,
+            description: m.description,
+            when_to_use: m.when_to_use,
+            tags: m.tags,
+            pairs_with_skills: m.pairs_with_skills,
+          })),
+          tools: res.tools.map((t) => ({
+            id: t.id,
+            name: t.name,
+            category: t.category,
+            description: t.description,
+            when_to_use: t.when_to_use,
+            tags: t.tags,
+          })),
+          playbooks,
+        },
+        null,
+        2
+      )
+    );
+    return 0;
+  }
+
+  if (showPlaybooks) {
+    console.log(`\n${C.bold}${C.cyan}── Skill Playbooks (${playbooks.length}) ──${C.reset}`);
+    for (const pb of playbooks) {
+      console.log(`  • ${pb.title} [${pb.pack}]`);
+      console.log(`    ${C.dim}${pb.when}${C.reset}`);
+    }
+    return 0;
+  }
+
+  if (showMcps) {
+    console.log(`\n${C.bold}${C.cyan}── MCP Servers (${res.mcps.length}) ──${C.reset}`);
+    for (const m of res.mcps) {
+      console.log(`  • ${m.id.padEnd(24)} ${m.description}`);
+      console.log(`    ${C.dim}When: ${m.when_to_use}${C.reset}`);
+    }
+    if (!showTools) return 0;
+  }
+
+  if (showTools) {
+    console.log(`\n${C.bold}${C.cyan}── Tools (${res.tools.length}) ──${C.reset}`);
+    for (const t of res.tools) {
+      console.log(`  • ${t.id.padEnd(20)} [${t.category}] ${t.description}`);
+    }
+    return 0;
+  }
+
+  console.log(`\n${C.bold}${C.cyan}── Packs (${res.packs.length}) ──${C.reset}`);
+  for (const p of res.packs.slice(0, 20)) {
+    console.log(`  • ${p.id.padEnd(18)} ${p.description}`);
+  }
+  console.log(`\n${C.bold}${C.cyan}── Matching Skills (${res.skills.length}) ──${C.reset}`);
+  for (const s of res.skills.slice(0, 30)) {
+    console.log(`  • ${s.id.padEnd(32)} [${s.pack}] ${s.purpose}`);
+  }
+  return 0;
+}
+
+function runRecommendSubcommand(args) {
+  const prefs = loadPreferences().data;
+  let projectDir = process.cwd();
+  let query = "";
+  let agent = prefs.default_agent || "antigravity";
+  let scope = prefs.default_scope || "global";
+  let autoInstall = false;
+  let dryRun = false;
+  let jsonOut = false;
+
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i];
+    if (a === "--project-dir") projectDir = path.resolve(expandTilde(args[++i] || "."));
+    else if (a === "--query" || a === "-q") query = args[++i] || "";
+    else if (a === "--agent") agent = args[++i] || agent;
+    else if (a === "--scope") scope = args[++i] || scope;
+    else if (a === "--install") autoInstall = true;
+    else if (a === "--dry-run") dryRun = true;
+    else if (a === "--json") jsonOut = true;
+    else if (a === "--help" || a === "-h") {
+      console.log(
+        "Usage: ./creator-kit recommend [--project-dir <path>] [--query <task>] [--agent <id>] [--scope <global|project>] [--install] [--dry-run] [--json]"
+      );
+      return 0;
+    } else if (!a.startsWith("-") && !query) {
+      query = a;
+    } else {
+      logError(`Unknown option for recommend: ${a}`);
+      return 1;
+    }
+  }
+
+  const catalogue = getCatalogue();
+  const skillsDir = resolveSkillsDir(scope, projectDir, agent, catalogue.compatibility);
+  const legacyDir = resolveLegacySkillsDir(scope, projectDir, agent);
+  const mcpPath = resolveMcpConfigPath(scope, projectDir, agent, catalogue.compatibility);
+
+  const rec = recommendForProject(catalogue, {
+    projectDir,
+    query,
+    agent,
+    scope,
+    skillsDir,
+    legacyDir,
+    mcpPath,
+    playbooks: PLAYBOOKS,
+  });
+
+  if (autoInstall && rec.missingSkillIds.length > 0) {
+    const installArgs = [
+      "--skill",
+      rec.missingSkillIds.join(","),
+      "--agent",
+      agent,
+      "--scope",
+      scope,
+      "--project-dir",
+      projectDir,
+    ];
+    if (dryRun) installArgs.push("--dry-run");
+    const rc = runInstall(installArgs);
+    const refreshed = recommendForProject(catalogue, {
+      projectDir,
+      query,
+      agent,
+      scope,
+      skillsDir,
+      legacyDir,
+      mcpPath,
+      playbooks: PLAYBOOKS,
+    });
+    if (jsonOut) {
+      console.log(JSON.stringify({ ...refreshed, autoInstalled: rc === 0 && !dryRun, dryRun }, null, 2));
+    }
+    return rc;
+  }
+
+  if (jsonOut) {
+    console.log(JSON.stringify(rec, null, 2));
+    return 0;
+  }
+
+  console.log(`\n${C.bold}${C.cyan}── CreatorKit Recommendations (${agent}, ${scope}) ──${C.reset}`);
+  console.log(`  Project : ${rec.project.projectDir}`);
+  console.log(`  Signals : ${rec.project.signals.join(", ") || "none"}`);
+  console.log(`\n  ${C.bold}Execution Plan (${rec.recommendedSkills.length} skills):${C.reset}`);
+  for (const step of rec.executionPlan.steps) {
+    const mark =
+      step.status === "installed"
+        ? `${C.green}● ready (installed)${C.reset}`
+        : `${C.yellow}○ needs install    ${C.reset}`;
+    console.log(`    ${step.order}. ${mark} ${step.skillId.padEnd(32)} [${step.pack}] -> ${step.skillMdPath}`);
+  }
+  if (rec.recommendedPlaybooks.length > 0) {
+    console.log(`\n  ${C.bold}Suggested Playbook Order:${C.reset}`);
+    for (const pb of rec.recommendedPlaybooks) {
+      console.log(`    • ${pb.title} (${pb.pack})`);
+    }
+  }
+  if (rec.recommendedMcps.length > 0) {
+    console.log(`\n  ${C.bold}Recommended MCPs (${rec.recommendedMcps.length}):${C.reset}`);
+    for (const m of rec.recommendedMcps) {
+      const mark = m.configured ? `${C.green}● configured${C.reset}` : `${C.dim}○ available ${C.reset}`;
+      console.log(`    ${mark} ${m.id.padEnd(24)} ${m.description}`);
+    }
+  }
+  if (rec.installCommand) {
+    console.log(`\n  ${C.bold}Install missing skills:${C.reset} ${rec.installCommand}`);
+  } else {
+    console.log(`\n  ${C.green}All recommended skills are already installed and ready to run.${C.reset}`);
+  }
+  return 0;
+}
+
+async function runSetupSubcommand(args) {
+  const dryRun = args.includes("--dry-run");
+  const catalogue = getCatalogue();
+  if (process.stdin.isTTY && process.stdout.isTTY && process.env.CREATOR_KIT_PLAIN_CLI !== "1") {
+    return await runTui({
+      repoRoot: REPO_ROOT,
+      catalogue,
+      initialDryRun: dryRun,
+      forceSetup: true,
+      actions: {
+        runInstall,
+        runVerify,
+        runUpdate,
+        runUninstall,
+        runRepair,
+        runPluginSubcommand,
+        runSelfUpdate,
+      },
+    });
+  }
+  const prompter = createPrompter();
+  try {
+    const { scope, projectDir, agent } = await promptScopeProjectAgent(prompter, catalogue, dryRun);
+    const installAuto = (
+      await prompter.ask("Install CreatorKit Autopilot skills (auto-discovery)? (Y/n)", "Y")
+    ).toLowerCase();
+    const wantAuto = installAuto !== "n" && installAuto !== "no";
+    if (!dryRun) {
+      savePreferences({
+        first_run_completed: true,
+        default_agent: agent,
+        default_scope: scope,
+        default_project_dir: scope === "project" ? projectDir : "",
+        auto_discovery_installed: wantAuto,
+      });
+      logOk(`Saved setup defaults (${agent}, ${scope})`);
+    }
+    if (wantAuto) {
+      const iArgs = ["--pack", "autopilot", "--agent", agent, "--scope", scope, "--project-dir", projectDir];
+      if (dryRun) iArgs.push("--dry-run");
+      return runInstall(iArgs);
+    }
+    return 0;
+  } finally {
+    prompter.close();
+  }
+}
 
 async function main() {
   const argv = process.argv.slice(2);
@@ -1669,6 +2060,8 @@ async function main() {
           repoRoot: REPO_ROOT,
           catalogue,
           initialDryRun: argv.includes("--dry-run"),
+          skipSetup: argv.includes("--skip-setup") || process.env.CREATOR_KIT_SKIP_SETUP === "1",
+          forceSetup: argv.includes("--setup"),
           actions: {
             runInstall,
             runVerify,
@@ -1681,6 +2074,10 @@ async function main() {
         })
       );
     }
+    if (cmd === "setup") process.exit(await runSetupSubcommand(argv.slice(1)));
+    if (cmd === "prefs") process.exit(runPrefsSubcommand(argv.slice(1)));
+    if (cmd === "catalog") process.exit(runCatalogSubcommand(argv.slice(1)));
+    if (cmd === "recommend") process.exit(runRecommendSubcommand(argv.slice(1)));
     if (cmd === "--dry-run") {
       if (argv.length > 1) {
         logError(`Unexpected argument after --dry-run: ${argv[1]}`);
@@ -1688,13 +2085,6 @@ async function main() {
         process.exit(1);
       }
       process.exit(await runInteractive(true));
-    }
-    if (VIDEO_COMMANDS.has(cmd)) {
-      const pyBin = process.platform === "win32" ? "python" : "python3";
-      const res = spawnSync(pyBin, [path.join(REPO_ROOT, "scripts", "creator.py"), ...argv], {
-        stdio: "inherit",
-      });
-      process.exit(res.status ?? 1);
     }
     if (cmd === "install") process.exit(runInstall(argv.slice(1)));
     if (cmd === "verify") process.exit(runVerify(argv.slice(1)));
@@ -1718,6 +2108,7 @@ async function main() {
       await runTui({
         repoRoot: REPO_ROOT,
         catalogue,
+        skipSetup: process.env.CREATOR_KIT_SKIP_SETUP === "1",
         actions: {
           runInstall,
           runVerify,

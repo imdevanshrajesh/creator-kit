@@ -9,103 +9,498 @@
   },
   "packs": [
     {
+      "id": "autopilot",
+      "name": "CreatorKit Autopilot",
+      "repository": "local://skills/autopilot",
+      "description": "Meta-skills that let AI agents search CreatorKit Studio and auto-install required skills for any project (2 skills)",
+      "when_to_use": "Install first (1 or 2 skills) so any AI agent automatically searches CreatorKit Studio, detects project requirements, and auto-installs needed skills without manual TUI work.",
+      "tags": [
+        "autopilot",
+        "auto-install",
+        "discovery",
+        "router",
+        "bootstrap",
+        "meta",
+        "skills",
+        "catalog"
+      ],
+      "project_signals": [
+        "codebase",
+        "frontend",
+        "video-pipeline",
+        "manim",
+        "remotion",
+        "blender",
+        "security",
+        "docs-gap"
+      ],
+      "recommended_mcps": [
+        "context7-mcp",
+        "sequential-thinking-mcp"
+      ]
+    },
+    {
       "id": "superpowers",
       "name": "Superpowers",
       "repository": "https://github.com/obra/superpowers",
-      "description": "Plan, TDD, subagents, systematic debugging, and code review workflow (15 skills)"
+      "description": "Plan, TDD, subagents, systematic debugging, and code review workflow (15 skills)",
+      "when_to_use": "Use for multi-file software engineering, feature planning, TDD, systematic debugging, isolated worktrees, and pre-completion verification.",
+      "tags": [
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review",
+        "subagents",
+        "git",
+        "engineering",
+        "workflow"
+      ],
+      "project_signals": [
+        "codebase",
+        "node",
+        "python",
+        "typescript",
+        "git",
+        "testing"
+      ],
+      "recommended_mcps": [
+        "git-mcp",
+        "context7-mcp",
+        "sequential-thinking-mcp"
+      ]
     },
     {
       "id": "anthropics",
       "name": "Anthropic Official Skills",
       "repository": "https://github.com/anthropics/skills",
-      "description": "Word, Excel, PowerPoint, PDF, skill-creator, mcp-builder, frontend-design & more (14 skills)"
+      "description": "Word, Excel, PowerPoint, PDF, skill-creator, mcp-builder, frontend-design & more (14 skills)",
+      "when_to_use": "Use when creating or editing Office files (.docx, .xlsx, .pptx, .pdf), co-authoring docs, building custom Agent Skills/MCP servers, or testing web apps.",
+      "tags": [
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf",
+        "office",
+        "documents",
+        "skill-creator",
+        "mcp-builder",
+        "frontend",
+        "webapp-testing"
+      ],
+      "project_signals": [
+        "frontend",
+        "playwright",
+        "codebase"
+      ],
+      "recommended_mcps": [
+        "playwright-mcp",
+        "context7-mcp"
+      ]
     },
     {
       "id": "ui-ux-pro-max",
       "name": "UI UX Pro Max",
       "repository": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "description": "Design rules, palettes, fonts, UX checks, design systems, slides & branding (7 skills)"
+      "description": "Design rules, palettes, fonts, UX checks, design systems, slides & branding (7 skills)",
+      "when_to_use": "Use before building any web app, dashboard, landing page, or presentation to lock color palettes, typography, UX rules, design tokens, and responsive Tailwind/shadcn UI.",
+      "tags": [
+        "ui",
+        "ux",
+        "design",
+        "design-system",
+        "tokens",
+        "tailwind",
+        "shadcn",
+        "slides",
+        "branding",
+        "frontend",
+        "react",
+        "nextjs"
+      ],
+      "project_signals": [
+        "frontend",
+        "react",
+        "nextjs",
+        "tailwind"
+      ],
+      "recommended_mcps": [
+        "awwwards-mcp",
+        "chrome-devtools-mcp",
+        "playwright-mcp"
+      ]
     },
     {
       "id": "taste-skill",
       "name": "Taste Skill",
       "repository": "https://github.com/Leonxlnx/taste-skill",
-      "description": "Art direction, visual taste & copywriting away from generic AI looks (2 skills)"
+      "description": "Art direction, visual taste & copywriting away from generic AI looks (2 skills)",
+      "when_to_use": "Use when crafting high-taste editorial frontends and punchy UI copy that stand out from generic AI-generated templates.",
+      "tags": [
+        "frontend",
+        "art-direction",
+        "taste",
+        "ui",
+        "copywriting",
+        "design",
+        "react",
+        "nextjs"
+      ],
+      "project_signals": [
+        "frontend",
+        "react",
+        "nextjs",
+        "tailwind"
+      ],
+      "recommended_mcps": [
+        "awwwards-mcp",
+        "chrome-devtools-mcp"
+      ]
     },
     {
       "id": "hallmark",
       "name": "Hallmark",
       "repository": "https://github.com/Nutlope/hallmark",
-      "description": "Anti-AI-slop design craft and browser verification (1 skill)"
+      "description": "Anti-AI-slop design craft and browser verification (1 skill)",
+      "when_to_use": "Use after building frontend UI pages to run automated anti-slop visual audits and viewport checks across desktop and mobile.",
+      "tags": [
+        "frontend",
+        "audit",
+        "qa",
+        "browser",
+        "design",
+        "anti-slop",
+        "ui",
+        "viewport"
+      ],
+      "project_signals": [
+        "frontend",
+        "react",
+        "nextjs",
+        "playwright"
+      ],
+      "recommended_mcps": [
+        "chrome-devtools-mcp",
+        "playwright-mcp"
+      ]
     },
     {
       "id": "caveman",
       "name": "Caveman",
       "repository": "https://github.com/JuliusBrussee/caveman",
-      "description": "Short answers, fewer tokens, compressed context & surgical edits (14 skills)"
+      "description": "Short answers, fewer tokens, compressed context & surgical edits (14 skills)",
+      "when_to_use": "Use during long coding, debugging, refactoring, or commit sessions to cut output tokens by 50-75% while keeping code and commands exact.",
+      "tags": [
+        "tokens",
+        "concise",
+        "coding",
+        "diff",
+        "debugging",
+        "commit",
+        "review",
+        "compression"
+      ],
+      "project_signals": [
+        "codebase",
+        "git"
+      ],
+      "recommended_mcps": [
+        "git-mcp"
+      ]
     },
     {
       "id": "archify",
       "name": "Archify",
       "repository": "https://github.com/tt-a1i/archify",
-      "description": "Interactive architecture diagrams & PR walkthroughs from plans or codebases (2 skills)"
+      "description": "Interactive architecture diagrams & PR walkthroughs from plans or codebases (2 skills)",
+      "when_to_use": "Use to turn implementation plans, codebases, or PR diffs into standalone interactive HTML architecture diagrams and walkthroughs.",
+      "tags": [
+        "architecture",
+        "diagrams",
+        "visualization",
+        "html",
+        "pr",
+        "code-review",
+        "planning"
+      ],
+      "project_signals": [
+        "codebase",
+        "git"
+      ],
+      "recommended_mcps": [
+        "git-mcp",
+        "github-mcp"
+      ]
     },
     {
       "id": "last30days",
       "name": "Last 30 Days",
       "repository": "https://github.com/mvanhorn/last30days-skill",
-      "description": "Social & trend research across Reddit, X, YouTube, HN, TikTok & GitHub (1 skill)"
+      "description": "Social & trend research across Reddit, X, YouTube, HN, TikTok & GitHub (1 skill)",
+      "when_to_use": "Use when researching recent developments, community sentiment, or trending tools across Reddit, X, YouTube, HN, TikTok, and GitHub from the past 30 days.",
+      "tags": [
+        "research",
+        "trends",
+        "social",
+        "news",
+        "reddit",
+        "youtube",
+        "github"
+      ],
+      "project_signals": [
+        "video-pipeline"
+      ],
+      "recommended_mcps": []
     },
     {
       "id": "humanizer",
       "name": "Humanizer",
       "repository": "https://github.com/blader/humanizer",
-      "description": "Removes AI writing tells and clich\u00e9s while preserving meaning (1 skill)"
+      "description": "Removes AI writing tells and clichés while preserving meaning (1 skill)",
+      "when_to_use": "Use as a final editing pass on scripts, blog posts, README prose, and marketing copy to remove AI writing clichés while preserving facts.",
+      "tags": [
+        "writing",
+        "editing",
+        "copy",
+        "humanize",
+        "prose",
+        "scripts",
+        "marketing"
+      ],
+      "project_signals": [
+        "video-pipeline",
+        "docs-gap"
+      ],
+      "recommended_mcps": []
     },
     {
       "id": "marketingskills",
       "name": "Marketing Skills",
       "repository": "https://github.com/coreyhaines31/marketingskills",
-      "description": "Copywriting, CRO, SEO, paid ads, pricing, launch & analytics suite (53 skills)"
+      "description": "Copywriting, CRO, SEO, paid ads, pricing, launch & analytics suite (53 skills)",
+      "when_to_use": "Use when positioning products, writing landing-page copy, auditing SEO/AI-SEO, optimizing conversion rates, pricing, launches, paid ads, or email sequences.",
+      "tags": [
+        "marketing",
+        "seo",
+        "cro",
+        "copywriting",
+        "launch",
+        "pricing",
+        "ads",
+        "growth",
+        "analytics",
+        "email"
+      ],
+      "project_signals": [
+        "frontend",
+        "nextjs"
+      ],
+      "recommended_mcps": [
+        "chrome-devtools-mcp"
+      ]
     },
     {
       "id": "planning-core",
       "name": "Architecture & Spec Grilling",
       "repository": "https://github.com/mattpocock/skills",
-      "description": "Spec grilling, domain modeling (GLOSSARY/ADR), and codebase deepening (3 skills)"
+      "description": "Spec grilling, domain modeling (GLOSSARY/ADR), and codebase deepening (3 skills)",
+      "when_to_use": "Use when stress-testing ambiguous specs (grill-me), creating domain glossaries/ADRs, or planning deep codebase architecture refactors.",
+      "tags": [
+        "planning",
+        "specs",
+        "architecture",
+        "domain-modeling",
+        "refactoring",
+        "adr"
+      ],
+      "project_signals": [
+        "codebase",
+        "typescript",
+        "python"
+      ],
+      "recommended_mcps": [
+        "sequential-thinking-mcp"
+      ]
     },
     {
       "id": "security",
       "name": "Security Audit",
       "repository": "https://github.com/cloudflare/security-audit-skill",
-      "description": "Multi-phase AI-assisted security audit skill (1 skill)"
+      "description": "Multi-phase AI-assisted security audit skill (1 skill)",
+      "when_to_use": "Use before releases or when reviewing auth, APIs, Dockerfiles, or untrusted code to perform multi-phase evidence-verified security audits.",
+      "tags": [
+        "security",
+        "audit",
+        "vulnerabilities",
+        "sast",
+        "secrets",
+        "auth",
+        "docker",
+        "ci"
+      ],
+      "project_signals": [
+        "security",
+        "docker",
+        "ci",
+        "codebase"
+      ],
+      "recommended_mcps": [
+        "git-mcp"
+      ]
     },
     {
       "id": "documentation",
       "name": "Project Documentation",
       "repository": "local://skills/documentation/creator-kit-project-documentation",
-      "description": "Codebase-grounded documentation generator (1 skill)"
+      "description": "Codebase-grounded documentation generator (1 skill)",
+      "when_to_use": "Use when bootstrapping or refreshing repository README.md, ARCHITECTURE.md, API.md, CONTRIBUTING.md, CHANGELOG.md, SECURITY.md, and env docs.",
+      "tags": [
+        "documentation",
+        "readme",
+        "architecture",
+        "api-docs",
+        "changelog",
+        "security-md",
+        "env"
+      ],
+      "project_signals": [
+        "docs-gap",
+        "codebase"
+      ],
+      "recommended_mcps": [
+        "filesystem-mcp",
+        "git-mcp"
+      ]
     },
     {
       "id": "animation",
       "name": "2D Motion (Manim & Remotion)",
       "repository": "local://skills/animation",
-      "description": "Manim CE and Remotion motion graphics skills (2 skills)"
+      "description": "Manim CE and Remotion motion graphics skills (2 skills)",
+      "when_to_use": "Use when creating mathematical/technical animations in Manim CE (Python) or React motion graphics videos in Remotion.",
+      "tags": [
+        "animation",
+        "manim",
+        "remotion",
+        "motion-graphics",
+        "video",
+        "python",
+        "react"
+      ],
+      "project_signals": [
+        "manim",
+        "remotion",
+        "animation"
+      ],
+      "recommended_mcps": [
+        "context7-mcp"
+      ]
     },
     {
       "id": "blender-3d",
       "name": "Blender 3D & Web GPU",
       "repository": "https://github.com/remi-kailli/blender-procedural-animation-skill",
-      "description": "Procedural 3D film craft suite + headless Web GPU rendering (11 skills)"
+      "description": "Procedural 3D film craft suite + headless Web GPU rendering (11 skills)",
+      "when_to_use": "Use when generating procedural 3D Blender scenes/animations or preparing .blend projects for headless Linux Web GPU (L4 OptiX) rendering.",
+      "tags": [
+        "blender",
+        "3d",
+        "animation",
+        "rendering",
+        "gpu",
+        "cycles",
+        "eevee",
+        "geometry-nodes"
+      ],
+      "project_signals": [
+        "blender",
+        "3d"
+      ],
+      "recommended_mcps": [
+        "blender-mcp"
+      ]
     },
     {
       "id": "video-pipeline",
       "name": "CreatorKit Video Pipeline",
       "repository": "local://.agents/skills",
-      "description": "10-stage checkpoint-driven video production skills (11 skills)"
+      "description": "10-stage checkpoint-driven video production skills (11 skills)",
+      "when_to_use": "Use when running CreatorKit Studio 10-stage human-gated video production from topic research and scriptwriting to storyboard, animation, audio, resolve assembly, QC, and Obsidian archive.",
+      "tags": [
+        "video",
+        "production",
+        "script",
+        "storyboard",
+        "audio",
+        "resolve",
+        "obsidian",
+        "qc",
+        "pipeline"
+      ],
+      "project_signals": [
+        "video-pipeline"
+      ],
+      "recommended_mcps": [
+        "blender-mcp"
+      ]
     }
   ],
   "skills": [
+    {
+      "id": "creator-kit-autopilot",
+      "name": "CreatorKit Autopilot (Auto Skill Discovery & Installer)",
+      "category": "planning",
+      "pack": "autopilot",
+      "type": "custom-agent-skill",
+      "status": "verified",
+      "repository": "local://skills/autopilot/creator-kit-autopilot",
+      "local_source_path": "skills/autopilot/creator-kit-autopilot",
+      "license": "GPL-3.0-or-later",
+      "install_method": "local-copy",
+      "install_command_project": "cp -R skills/autopilot/creator-kit-autopilot .agents/skills/creator-kit-autopilot",
+      "install_command_global": "cp -R skills/autopilot/creator-kit-autopilot ~/.gemini/config/skills/creator-kit-autopilot",
+      "dependencies": [],
+      "antigravity_support": "native-open-standard",
+      "purpose": "Automatically searches CreatorKit Studio for your active project/task and auto-installs missing verified skills without manual user steps.",
+      "when_to_use": "Install once (global by default) so AI agents automatically inspect your project, discover matching CreatorKit skills/MCPs, and install required skills on demand.",
+      "tags": [
+        "autopilot",
+        "auto-install",
+        "skill-discovery",
+        "catalog",
+        "router",
+        "bootstrap",
+        "creator-kit"
+      ],
+      "security_notes": "CreatorKit Studio local meta-skill; respects unmanaged skills, --copy mode, and approval policies."
+    },
+    {
+      "id": "creator-kit-stack-advisor",
+      "name": "CreatorKit Stack Advisor",
+      "category": "planning",
+      "pack": "autopilot",
+      "type": "custom-agent-skill",
+      "status": "verified",
+      "repository": "local://skills/autopilot/creator-kit-stack-advisor",
+      "local_source_path": "skills/autopilot/creator-kit-stack-advisor",
+      "license": "GPL-3.0-or-later",
+      "install_method": "local-copy",
+      "install_command_project": "cp -R skills/autopilot/creator-kit-stack-advisor .agents/skills/creator-kit-stack-advisor",
+      "install_command_global": "cp -R skills/autopilot/creator-kit-stack-advisor ~/.gemini/config/skills/creator-kit-stack-advisor",
+      "dependencies": [],
+      "antigravity_support": "native-open-standard",
+      "purpose": "Maps any codebase or creative workspace to the right CreatorKit Studio skill packs, MCP servers, security tools, and playbooks.",
+      "when_to_use": "Use when auditing a project stack, bootstrapping a new repo with optimal skills/MCPs, or checking installed skill health.",
+      "tags": [
+        "advisor",
+        "stack",
+        "bootstrap",
+        "mcp",
+        "tools",
+        "audit",
+        "creator-kit"
+      ],
+      "security_notes": "CreatorKit Studio local meta-skill; read-only inspection plus safe skill installation."
+    },
     {
       "id": "brainstorming",
       "name": "Brainstorming",
@@ -125,8 +520,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a\u2026",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "purpose": "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a…",
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a…",
+      "tags": [
+        "planning",
+        "superpowers",
+        "brainstorming",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "writing-plans",
@@ -148,7 +552,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Use when you have a spec or requirements for a multi-step task, before touching code",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when you have a spec or requirements for a multi-step task, before touching code",
+      "tags": [
+        "planning",
+        "superpowers",
+        "writing",
+        "plans",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "using-superpowers",
@@ -170,7 +584,16 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions",
+      "tags": [
+        "planning",
+        "superpowers",
+        "using",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "executing-plans",
@@ -191,8 +614,19 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Use when executing an implementation plan in the current session as the implementer yourself \u2014 your human partner chose inline execution, or no subagent tool is available",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "purpose": "Use when executing an implementation plan in the current session as the implementer yourself — your human partner chose inline execution, or no subagent tool is available",
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when executing an implementation plan in the current session as the implementer yourself — your human partner chose inline execution, or no subagent tool is available",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "executing",
+        "plans",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "subagent-driven-development",
@@ -214,7 +648,19 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Use when executing implementation plans with independent tasks in the current session",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when executing implementation plans with independent tasks in the current session",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "subagent",
+        "driven",
+        "development",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "dispatching-parallel-agents",
@@ -236,7 +682,19 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "dispatching",
+        "parallel",
+        "agents",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "test-driven-development",
@@ -258,7 +716,19 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Use when implementing any feature or bugfix, before writing implementation code",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when implementing any feature or bugfix, before writing implementation code",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "test",
+        "driven",
+        "development",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "systematic-debugging",
@@ -280,7 +750,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "systematic",
+        "debugging",
+        "planning",
+        "tdd",
+        "code-review"
+      ]
     },
     {
       "id": "requesting-code-review",
@@ -302,7 +782,19 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Use when completing tasks, implementing major features, or before merging to verify work meets requirements",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when completing tasks, implementing major features, or before merging to verify work meets requirements",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "requesting",
+        "code",
+        "review",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "receiving-code-review",
@@ -323,8 +815,20 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative\u2026",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "purpose": "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative…",
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative…",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "receiving",
+        "code",
+        "review",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "verification-before-completion",
@@ -345,8 +849,20 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before\u2026",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "purpose": "Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before…",
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before…",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "verification",
+        "before",
+        "completion",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "using-git-worktrees",
@@ -368,7 +884,19 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated workspace exists via native tools or git worktree fallback",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated workspace exists via native tools or git worktree fallback",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "using",
+        "git",
+        "worktrees",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "finishing-a-development-branch",
@@ -390,7 +918,19 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Use when implementation is complete, all tests pass, and you need to decide how to integrate the work",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when implementation is complete, all tests pass, and you need to decide how to integrate the work",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "finishing",
+        "development",
+        "branch",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "writing-skills",
@@ -412,7 +952,18 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Use when creating new skills, editing existing skills, or verifying skills work before deployment",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when creating new skills, editing existing skills, or verifying skills work before deployment",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "writing",
+        "skills",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "diagnosing-superpowers",
@@ -433,8 +984,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Use when a superpowers session went wrong and your human partner wants to know why \u2014 repeated work, ignored plans, stumbles, poor results, a skill that didn't fire, \"it took too long\", \"why is it so\u2026",
-      "security_notes": "Part of obra/superpowers structured engineering workflow."
+      "purpose": "Use when a superpowers session went wrong and your human partner wants to know why — repeated work, ignored plans, stumbles, poor results, a skill that didn't fire, \"it took too long\", \"why is it so…",
+      "security_notes": "Part of obra/superpowers structured engineering workflow.",
+      "when_to_use": "Use when a superpowers session went wrong and your human partner wants to know why — repeated work, ignored plans, stumbles, poor results, a skill that didn't fire, \"it took too long\", \"why is it so…",
+      "tags": [
+        "engineering",
+        "superpowers",
+        "diagnosing",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     },
     {
       "id": "docx",
@@ -455,8 +1016,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx files) or Word templates (.dotx files). Triggers include: any mention of 'Word doc', 'word document', '.docx',\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx files) or Word templates (.dotx files). Triggers include: any mention of 'Word doc', 'word document', '.docx',…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx files) or Word templates (.dotx files). Triggers include: any mention of 'Word doc', 'word document', '.docx',…",
+      "tags": [
+        "productivity",
+        "anthropics",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "xlsx",
@@ -477,8 +1047,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Use this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to: open, read, edit, or fix an existing .xlsx, .xlsm, .xltx, .csv, or .tsv file (e.g.,\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "Use this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to: open, read, edit, or fix an existing .xlsx, .xlsm, .xltx, .csv, or .tsv file (e.g.,…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Use this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to: open, read, edit, or fix an existing .xlsx, .xlsm, .xltx, .csv, or .tsv file (e.g.,…",
+      "tags": [
+        "productivity",
+        "anthropics",
+        "xlsx",
+        "docx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "pptx",
@@ -499,8 +1078,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Use this skill any time a .pptx or .potx file is involved in any way \u2014 as input, output, or both. This includes: creating slide decks, pitch decks, or presentations; reading, parsing, or extracting text from\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "Use this skill any time a .pptx or .potx file is involved in any way — as input, output, or both. This includes: creating slide decks, pitch decks, or presentations; reading, parsing, or extracting text from…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Use this skill any time a .pptx or .potx file is involved in any way — as input, output, or both. This includes: creating slide decks, pitch decks, or presentations; reading, parsing, or extracting text from…",
+      "tags": [
+        "productivity",
+        "anthropics",
+        "pptx",
+        "docx",
+        "xlsx",
+        "pdf"
+      ]
     },
     {
       "id": "pdf",
@@ -521,8 +1109,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating…",
+      "tags": [
+        "productivity",
+        "anthropics",
+        "pdf",
+        "docx",
+        "xlsx",
+        "pptx"
+      ]
     },
     {
       "id": "doc-coauthoring",
@@ -543,8 +1140,19 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Guide users through a structured workflow for co-authoring documentation. Use when user wants to write documentation, proposals, technical specs, decision docs, or similar structured content. This workflow\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "Guide users through a structured workflow for co-authoring documentation. Use when user wants to write documentation, proposals, technical specs, decision docs, or similar structured content. This workflow…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Guide users through a structured workflow for co-authoring documentation. Use when user wants to write documentation, proposals, technical specs, decision docs, or similar structured content. This workflow…",
+      "tags": [
+        "productivity",
+        "anthropics",
+        "doc",
+        "coauthoring",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "internal-comms",
@@ -565,8 +1173,19 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "A set of resources to help me write all kinds of internal communications, using the formats that my company likes to use. Claude should use this skill whenever asked to write some sort of internal\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "A set of resources to help me write all kinds of internal communications, using the formats that my company likes to use. Claude should use this skill whenever asked to write some sort of internal…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "A set of resources to help me write all kinds of internal communications, using the formats that my company likes to use. Claude should use this skill whenever asked to write some sort of internal…",
+      "tags": [
+        "productivity",
+        "anthropics",
+        "internal",
+        "comms",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "skill-creator",
@@ -587,8 +1206,19 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an existing skill, run evals to test a skill,\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an existing skill, run evals to test a skill,…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an existing skill, run evals to test a skill,…",
+      "tags": [
+        "engineering",
+        "anthropics",
+        "skill",
+        "creator",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "mcp-builder",
@@ -609,8 +1239,19 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. Use when building MCP servers to integrate external APIs\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. Use when building MCP servers to integrate external APIs…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. Use when building MCP servers to integrate external APIs…",
+      "tags": [
+        "engineering",
+        "anthropics",
+        "mcp",
+        "builder",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "webapp-testing",
@@ -632,7 +1273,18 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs.",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs.",
+      "tags": [
+        "engineering",
+        "anthropics",
+        "webapp",
+        "testing",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "frontend-design",
@@ -654,7 +1306,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.",
+      "tags": [
+        "design",
+        "anthropics",
+        "frontend",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "canvas-design",
@@ -675,8 +1337,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original…",
+      "tags": [
+        "design",
+        "anthropics",
+        "canvas",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "algorithmic-art",
@@ -697,8 +1369,19 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use this when users request creating art using code, generative art, algorithmic art, flow fields, or\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use this when users request creating art using code, generative art, algorithmic art, flow fields, or…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use this when users request creating art using code, generative art, algorithmic art, flow fields, or…",
+      "tags": [
+        "design",
+        "anthropics",
+        "algorithmic",
+        "art",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "theme-factory",
@@ -719,8 +1402,19 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Toolkit for styling artifacts with a theme. These artifacts can be slides, docs, reportings, HTML landing pages, etc. There are 10 pre-set themes with colors/fonts that you can apply to any artifact that has\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "Toolkit for styling artifacts with a theme. These artifacts can be slides, docs, reportings, HTML landing pages, etc. There are 10 pre-set themes with colors/fonts that you can apply to any artifact that has…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Toolkit for styling artifacts with a theme. These artifacts can be slides, docs, reportings, HTML landing pages, etc. There are 10 pre-set themes with colors/fonts that you can apply to any artifact that has…",
+      "tags": [
+        "design",
+        "anthropics",
+        "theme",
+        "factory",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "web-artifacts-builder",
@@ -741,8 +1435,20 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Suite of tools for creating elaborate, multi-component claude.ai HTML artifacts using modern frontend web technologies (React, Tailwind CSS, shadcn/ui). Use for complex artifacts requiring state management,\u2026",
-      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo)."
+      "purpose": "Suite of tools for creating elaborate, multi-component claude.ai HTML artifacts using modern frontend web technologies (React, Tailwind CSS, shadcn/ui). Use for complex artifacts requiring state management,…",
+      "security_notes": "Official Anthropic skill repository (Apache-2.0 / source-available notice in upstream repo).",
+      "when_to_use": "Suite of tools for creating elaborate, multi-component claude.ai HTML artifacts using modern frontend web technologies (React, Tailwind CSS, shadcn/ui). Use for complex artifacts requiring state management,…",
+      "tags": [
+        "design",
+        "anthropics",
+        "web",
+        "artifacts",
+        "builder",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf"
+      ]
     },
     {
       "id": "ui-ux-pro-max",
@@ -764,8 +1470,19 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design systems, accessibility,\u2026",
-      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory."
+      "purpose": "UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design systems, accessibility,…",
+      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory.",
+      "when_to_use": "UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design systems, accessibility,…",
+      "tags": [
+        "design",
+        "ui-ux-pro-max",
+        "ui",
+        "ux",
+        "pro",
+        "max",
+        "design-system",
+        "frontend"
+      ]
     },
     {
       "id": "design-system",
@@ -786,8 +1503,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Token architecture, component specifications, and slide generation. Three-layer tokens (primitive\u2192semantic\u2192component), CSS variables, spacing/typography scales, component specs, strategic slide creation. Use\u2026",
-      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory."
+      "purpose": "Token architecture, component specifications, and slide generation. Three-layer tokens (primitive→semantic→component), CSS variables, spacing/typography scales, component specs, strategic slide creation. Use…",
+      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory.",
+      "when_to_use": "Token architecture, component specifications, and slide generation. Three-layer tokens (primitive→semantic→component), CSS variables, spacing/typography scales, component specs, strategic slide creation. Use…",
+      "tags": [
+        "design",
+        "ui-ux-pro-max",
+        "system",
+        "ui",
+        "ux",
+        "design-system",
+        "frontend"
+      ]
     },
     {
       "id": "ui-styling",
@@ -808,8 +1535,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Create beautiful, accessible user interfaces with shadcn/ui components (built on Radix UI + Tailwind), Tailwind CSS utility-first styling, and canvas-based visual designs. Use when building user interfaces,\u2026",
-      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory."
+      "purpose": "Create beautiful, accessible user interfaces with shadcn/ui components (built on Radix UI + Tailwind), Tailwind CSS utility-first styling, and canvas-based visual designs. Use when building user interfaces,…",
+      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory.",
+      "when_to_use": "Create beautiful, accessible user interfaces with shadcn/ui components (built on Radix UI + Tailwind), Tailwind CSS utility-first styling, and canvas-based visual designs. Use when building user interfaces,…",
+      "tags": [
+        "design",
+        "ui-ux-pro-max",
+        "ui",
+        "styling",
+        "ux",
+        "design-system",
+        "frontend"
+      ]
     },
     {
       "id": "design",
@@ -830,8 +1567,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Comprehensive design skill: brand identity, design tokens, UI styling, logo generation (55 styles, Gemini, Atlas Cloud, MuAPI, or MartLLM AI), corporate identity program (50 deliverables, CIP mockups), HTML\u2026",
-      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory."
+      "purpose": "Comprehensive design skill: brand identity, design tokens, UI styling, logo generation (55 styles, Gemini, Atlas Cloud, MuAPI, or MartLLM AI), corporate identity program (50 deliverables, CIP mockups), HTML…",
+      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory.",
+      "when_to_use": "Comprehensive design skill: brand identity, design tokens, UI styling, logo generation (55 styles, Gemini, Atlas Cloud, MuAPI, or MartLLM AI), corporate identity program (50 deliverables, CIP mockups), HTML…",
+      "tags": [
+        "design",
+        "ui-ux-pro-max",
+        "ui",
+        "ux",
+        "design-system",
+        "frontend"
+      ]
     },
     {
       "id": "brand",
@@ -853,7 +1599,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Brand voice, visual identity, messaging frameworks, asset management, brand consistency. Activate for branded content, tone of voice, marketing assets, brand compliance, style guides.",
-      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory."
+      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory.",
+      "when_to_use": "Brand voice, visual identity, messaging frameworks, asset management, brand consistency. Activate for branded content, tone of voice, marketing assets, brand compliance, style guides.",
+      "tags": [
+        "design",
+        "ui-ux-pro-max",
+        "brand",
+        "ui",
+        "ux",
+        "design-system",
+        "frontend"
+      ]
     },
     {
       "id": "slides",
@@ -875,7 +1631,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Create strategic HTML presentations with Chart.js, design tokens, responsive layouts, copywriting formulas, and contextual slide strategies.",
-      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory."
+      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory.",
+      "when_to_use": "Create strategic HTML presentations with Chart.js, design tokens, responsive layouts, copywriting formulas, and contextual slide strategies.",
+      "tags": [
+        "design",
+        "ui-ux-pro-max",
+        "slides",
+        "ui",
+        "ux",
+        "design-system",
+        "frontend"
+      ]
     },
     {
       "id": "banner-design",
@@ -896,8 +1662,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Design banners for social media, ads, website heroes, creative assets, and print. Multiple art direction options with optional generated or supplied visuals. Actions: design, create, generate banner.\u2026",
-      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory."
+      "purpose": "Design banners for social media, ads, website heroes, creative assets, and print. Multiple art direction options with optional generated or supplied visuals. Actions: design, create, generate banner.…",
+      "security_notes": "Installed cleanly via Vercel Skills CLI (--copy) into target skills directory.",
+      "when_to_use": "Design banners for social media, ads, website heroes, creative assets, and print. Multiple art direction options with optional generated or supplied visuals. Actions: design, create, generate banner.…",
+      "tags": [
+        "design",
+        "ui-ux-pro-max",
+        "banner",
+        "ui",
+        "ux",
+        "design-system",
+        "frontend"
+      ]
     },
     {
       "id": "design-taste-frontend",
@@ -918,8 +1694,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Design, build or critique distinctive websites, landing pages, product pages, portfolios and working web dashboards. Use for new frontend work, redesigns or generic AI-looking UI. Includes brief-specific art\u2026",
-      "security_notes": "Security advisory: upstream includes browser/external reference lookups; review before running on sensitive workspaces."
+      "purpose": "Design, build or critique distinctive websites, landing pages, product pages, portfolios and working web dashboards. Use for new frontend work, redesigns or generic AI-looking UI. Includes brief-specific art…",
+      "security_notes": "Security advisory: upstream includes browser/external reference lookups; review before running on sensitive workspaces.",
+      "when_to_use": "Design, build or critique distinctive websites, landing pages, product pages, portfolios and working web dashboards. Use for new frontend work, redesigns or generic AI-looking UI. Includes brief-specific art…",
+      "tags": [
+        "design",
+        "taste-skill",
+        "taste",
+        "frontend",
+        "art-direction",
+        "ui"
+      ]
     },
     {
       "id": "taste-copywriting",
@@ -940,8 +1725,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Write or edit website and interface copy in ordinary language. Use for landing pages, portfolios, product descriptions, navigation, buttons, forms, errors and dashboards. Keep facts precise and match the\u2026",
-      "security_notes": "Markdown-only copywriting craft skill."
+      "purpose": "Write or edit website and interface copy in ordinary language. Use for landing pages, portfolios, product descriptions, navigation, buttons, forms, errors and dashboards. Keep facts precise and match the…",
+      "security_notes": "Markdown-only copywriting craft skill.",
+      "when_to_use": "Write or edit website and interface copy in ordinary language. Use for landing pages, portfolios, product descriptions, navigation, buttons, forms, errors and dashboards. Keep facts precise and match the…",
+      "tags": [
+        "design",
+        "taste-skill",
+        "taste",
+        "copywriting",
+        "frontend",
+        "art-direction",
+        "ui"
+      ]
     },
     {
       "id": "hallmark",
@@ -962,8 +1757,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Design skill for websites and new pages that look designed, not generated. Use when the user asks to build or design something new, or names Hallmark. Never use it on an existing design unless the user names\u2026",
-      "security_notes": "Anti-AI-slop design and automated browser verification skill."
+      "purpose": "Design skill for websites and new pages that look designed, not generated. Use when the user asks to build or design something new, or names Hallmark. Never use it on an existing design unless the user names…",
+      "security_notes": "Anti-AI-slop design and automated browser verification skill.",
+      "when_to_use": "Design skill for websites and new pages that look designed, not generated. Use when the user asks to build or design something new, or names Hallmark. Never use it on an existing design unless the user names…",
+      "tags": [
+        "design",
+        "hallmark",
+        "frontend",
+        "audit",
+        "qa",
+        "browser"
+      ]
     },
     {
       "id": "caveman",
@@ -985,7 +1789,16 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Terse caveman voice: answer first, fluff gone, every technical fact kept. Use for /caveman, \"caveman mode\", \"talk like caveman\", \"be brief\", \"less tokens\". Stays on until \"stop caveman\" or \"normal mode\".",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Terse caveman voice: answer first, fluff gone, every technical fact kept. Use for /caveman, \"caveman mode\", \"talk like caveman\", \"be brief\", \"less tokens\". Stays on until \"stop caveman\" or \"normal mode\".",
+      "tags": [
+        "productivity",
+        "caveman",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "megacave",
@@ -1006,8 +1819,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Caveman in Classical Chinese: \u6587\u8a00\u6587 register, far fewer characters, technical terms verbatim. Invoke only with /megacave or /caveman wenyan. Stays on until \"stop caveman\" or \"normal mode\".",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "purpose": "Caveman in Classical Chinese: 文言文 register, far fewer characters, technical terms verbatim. Invoke only with /megacave or /caveman wenyan. Stays on until \"stop caveman\" or \"normal mode\".",
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Caveman in Classical Chinese: 文言文 register, far fewer characters, technical terms verbatim. Invoke only with /megacave or /caveman wenyan. Stays on until \"stop caveman\" or \"normal mode\".",
+      "tags": [
+        "productivity",
+        "caveman",
+        "megacave",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "ultracave",
@@ -1029,7 +1852,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Caveman at maximum compression: fragments, one word when one word is enough, each fact once. Invoke only with /ultracave or /caveman ultra. Stays on until \"stop caveman\" or \"normal mode\".",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Caveman at maximum compression: fragments, one word when one word is enough, each fact once. Invoke only with /ultracave or /caveman ultra. Stays on until \"stop caveman\" or \"normal mode\".",
+      "tags": [
+        "productivity",
+        "caveman",
+        "ultracave",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "caveman-compress",
@@ -1051,7 +1884,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Compress a memory file such as CLAUDE.md or a todo list into caveman format to save input tokens, keeping a readable backup. Sends the file's text to the configured model provider. Trigger: /caveman-compress.",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Compress a memory file such as CLAUDE.md or a todo list into caveman format to save input tokens, keeping a readable backup. Sends the file's text to the configured model provider. Trigger: /caveman-compress.",
+      "tags": [
+        "productivity",
+        "caveman",
+        "compress",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "caveman-commit",
@@ -1073,7 +1916,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Write a Conventional Commits message compressed to intent only. Use for \"write a commit\", \"commit message\", /commit or /caveman-commit.",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Write a Conventional Commits message compressed to intent only. Use for \"write a commit\", \"commit message\", /commit or /caveman-commit.",
+      "tags": [
+        "productivity",
+        "caveman",
+        "commit",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "caveman-review",
@@ -1095,7 +1948,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Compressed code review - one line per finding with location, problem and fix. Use for /caveman-review, \"review this PR\", or \"review the diff\".",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Compressed code review - one line per finding with location, problem and fix. Use for /caveman-review, \"review this PR\", or \"review the diff\".",
+      "tags": [
+        "engineering",
+        "caveman",
+        "review",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "caveman-stats",
@@ -1117,7 +1980,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Show recorded output and cache-read token usage and mode attribution for the current Claude Code session, or locate the host's native usage report. Trigger: /caveman-stats.",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Show recorded output and cache-read token usage and mode attribution for the current Claude Code session, or locate the host's native usage report. Trigger: /caveman-stats.",
+      "tags": [
+        "productivity",
+        "caveman",
+        "stats",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "caveman-help",
@@ -1139,7 +2012,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Quick-reference card for the three caveman skills and their commands. Trigger: /caveman-help or \"caveman help\".",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Quick-reference card for the three caveman skills and their commands. Trigger: /caveman-help or \"caveman help\".",
+      "tags": [
+        "productivity",
+        "caveman",
+        "help",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "caveman-explore",
@@ -1160,8 +2043,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Read-only repository explorer for cold-start orientation, broad cross-file localization, or when a direct search failed. Skip it when the exact file or symbol is already named. Returns path:line citations\u2026",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "purpose": "Read-only repository explorer for cold-start orientation, broad cross-file localization, or when a direct search failed. Skip it when the exact file or symbol is already named. Returns path:line citations…",
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Read-only repository explorer for cold-start orientation, broad cross-file localization, or when a direct search failed. Skip it when the exact file or symbol is already named. Returns path:line citations…",
+      "tags": [
+        "engineering",
+        "caveman",
+        "explore",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "caveman-optimize",
@@ -1183,7 +2076,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Turn a Caveman optimization observation into an operator-chosen candidate with a paired baseline evaluation. Use when asked to inspect or evaluate a Caveman optimization report. Needs explicit approval.",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Turn a Caveman optimization observation into an operator-chosen candidate with a paired baseline evaluation. Use when asked to inspect or evaluate a Caveman optimization report. Needs explicit approval.",
+      "tags": [
+        "engineering",
+        "caveman",
+        "optimize",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "cavecrew",
@@ -1204,8 +2107,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When to delegate to `cavecrew-investigator` (locate code), `cavecrew-builder` (1-2 file edit) or `cavecrew-reviewer` (diff review) instead of working inline or using `Explore`. Their output is compressed, so\u2026",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "purpose": "When to delegate to `cavecrew-investigator` (locate code), `cavecrew-builder` (1-2 file edit) or `cavecrew-reviewer` (diff review) instead of working inline or using `Explore`. Their output is compressed, so…",
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "When to delegate to `cavecrew-investigator` (locate code), `cavecrew-builder` (1-2 file edit) or `cavecrew-reviewer` (diff review) instead of working inline or using `Explore`. Their output is compressed, so…",
+      "tags": [
+        "engineering",
+        "caveman",
+        "cavecrew",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "investigate-first",
@@ -1227,7 +2140,18 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Diagnose ambiguous failures before editing. Use for unknown causes, intermittent behavior, performance regressions, or investigations needing evidence-ranked hypotheses.",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Diagnose ambiguous failures before editing. Use for unknown causes, intermittent behavior, performance regressions, or investigations needing evidence-ranked hypotheses.",
+      "tags": [
+        "engineering",
+        "caveman",
+        "investigate",
+        "first",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "surgical-patch",
@@ -1249,7 +2173,18 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Fix bugs and small behavior changes at the narrowest responsible layer. Use when regression proof, preserved surrounding behavior, and task-relevant tests matter.",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Fix bugs and small behavior changes at the narrowest responsible layer. Use when regression proof, preserved surrounding behavior, and task-relevant tests matter.",
+      "tags": [
+        "engineering",
+        "caveman",
+        "surgical",
+        "patch",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "verify-and-stop",
@@ -1271,7 +2206,19 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Prove existing work meets acceptance conditions without expanding scope. Use for validation-only tasks, completion checks, focused gate runs, and last-mile proof.",
-      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim."
+      "security_notes": "Token compression skill; preserves code, paths, and error outputs verbatim.",
+      "when_to_use": "Prove existing work meets acceptance conditions without expanding scope. Use for validation-only tasks, completion checks, focused gate runs, and last-mile proof.",
+      "tags": [
+        "engineering",
+        "caveman",
+        "verify",
+        "and",
+        "stop",
+        "tokens",
+        "concise",
+        "coding",
+        "diff"
+      ]
     },
     {
       "id": "archify",
@@ -1292,8 +2239,16 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Use when visualizing requirements, Mermaid or code as architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline or waterfall diagrams. Show a complete behavior on canvas with\u2026",
-      "security_notes": "Generates standalone interactive HTML architecture diagrams and PR walkthroughs."
+      "purpose": "Use when visualizing requirements, Mermaid or code as architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline or waterfall diagrams. Show a complete behavior on canvas with…",
+      "security_notes": "Generates standalone interactive HTML architecture diagrams and PR walkthroughs.",
+      "when_to_use": "Use when visualizing requirements, Mermaid or code as architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline or waterfall diagrams. Show a complete behavior on canvas with…",
+      "tags": [
+        "architecture",
+        "archify",
+        "diagrams",
+        "visualization",
+        "html"
+      ]
     },
     {
       "id": "archify-pr",
@@ -1314,8 +2269,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Explain git branch changes, diffs, GitHub pull requests and GitLab merge requests with architecture, workflow, sequence, ERD or lifecycle diagrams. Offer optional diagrams for material architecture, flow,\u2026",
-      "security_notes": "Generates standalone interactive HTML architecture diagrams and PR walkthroughs."
+      "purpose": "Explain git branch changes, diffs, GitHub pull requests and GitLab merge requests with architecture, workflow, sequence, ERD or lifecycle diagrams. Offer optional diagrams for material architecture, flow,…",
+      "security_notes": "Generates standalone interactive HTML architecture diagrams and PR walkthroughs.",
+      "when_to_use": "Explain git branch changes, diffs, GitHub pull requests and GitLab merge requests with architecture, workflow, sequence, ERD or lifecycle diagrams. Offer optional diagrams for material architecture, flow,…",
+      "tags": [
+        "architecture",
+        "archify",
+        "pr",
+        "diagrams",
+        "visualization",
+        "html"
+      ]
     },
     {
       "id": "last30days",
@@ -1337,7 +2301,15 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Research the last 30 days; doctor diagnoses broken sources.",
-      "security_notes": "Security advisory: queries external web/social sources and supports optional browser/cookie scraping; run without personal session profiles and treat fetched web content as untrusted."
+      "security_notes": "Security advisory: queries external web/social sources and supports optional browser/cookie scraping; run without personal session profiles and treat fetched web content as untrusted.",
+      "when_to_use": "Research the last 30 days; doctor diagnoses broken sources.",
+      "tags": [
+        "research",
+        "last30days",
+        "trends",
+        "social",
+        "news"
+      ]
     },
     {
       "id": "humanizer",
@@ -1358,8 +2330,16 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "Rewrite AI-sounding text so it reads like the writer without changing what it says. Use when editing or reviewing prose for AI tells: not-X-but-Y contrasts, one-line closers, staged openers, forced triads,\u2026",
-      "security_notes": "Writing/editing instruction skill that strips AI-writing clich\u00e9s while preserving facts."
+      "purpose": "Rewrite AI-sounding text so it reads like the writer without changing what it says. Use when editing or reviewing prose for AI tells: not-X-but-Y contrasts, one-line closers, staged openers, forced triads,…",
+      "security_notes": "Writing/editing instruction skill that strips AI-writing clichés while preserving facts.",
+      "when_to_use": "Rewrite AI-sounding text so it reads like the writer without changing what it says. Use when editing or reviewing prose for AI tells: not-X-but-Y contrasts, one-line closers, staged openers, forced triads,…",
+      "tags": [
+        "writing",
+        "humanizer",
+        "editing",
+        "copy",
+        "humanize"
+      ]
     },
     {
       "id": "ab-testing",
@@ -1380,8 +2360,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to plan, run, or read A/B tests, or asks a judgement call on one: is the result real, can we stop, which version won, is this worth testing at all: sample size, duration, significance,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to plan, run, or read A/B tests, or asks a judgement call on one: is the result real, can we stop, which version won, is this worth testing at all: sample size, duration, significance,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to plan, run, or read A/B tests, or asks a judgement call on one: is the result real, can we stop, which version won, is this worth testing at all: sample size, duration, significance,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "ab",
+        "testing",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "ad-creative",
@@ -1402,8 +2392,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to write or judge ad creative, or asks which ad, hook, or angle to run or kill: headlines, primary text, and variations for Google, Meta, LinkedIn, and TikTok, fresh angles when creative\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to write or judge ad creative, or asks which ad, hook, or angle to run or kill: headlines, primary text, and variations for Google, Meta, LinkedIn, and TikTok, fresh angles when creative…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to write or judge ad creative, or asks which ad, hook, or angle to run or kill: headlines, primary text, and variations for Google, Meta, LinkedIn, and TikTok, fresh angles when creative…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "ad",
+        "creative",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "ads",
@@ -1424,8 +2424,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to plan, run, or fix paid ads on Google, Meta, and LinkedIn, or asks a judgement call on them: are ads worth it, which channel or budget split, why CPA rose, kill or keep a campaign. End\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to plan, run, or fix paid ads on Google, Meta, and LinkedIn, or asks a judgement call on them: are ads worth it, which channel or budget split, why CPA rose, kill or keep a campaign. End…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to plan, run, or fix paid ads on Google, Meta, and LinkedIn, or asks a judgement call on them: are ads worth it, which channel or budget split, why CPA rose, kill or keep a campaign. End…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "ads",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "ai-seo",
@@ -1446,8 +2455,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to get cited and recommended in AI answers (ChatGPT, Perplexity, AI Overviews), or asks why AI cites a competitor, which content gets cited, or whether llms.txt or a page format is worth\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to get cited and recommended in AI answers (ChatGPT, Perplexity, AI Overviews), or asks why AI cites a competitor, which content gets cited, or whether llms.txt or a page format is worth…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to get cited and recommended in AI answers (ChatGPT, Perplexity, AI Overviews), or asks why AI cites a competitor, which content gets cited, or whether llms.txt or a page format is worth…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "ai",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "analytics",
@@ -1468,8 +2486,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to set up or audit analytics, or asks whether a metric or number is calculated right, what to track, or how to name events: tracking plans, GA4, GTM, Mixpanel, PostHog, UTMs. Rate metrics\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to set up or audit analytics, or asks whether a metric or number is calculated right, what to track, or how to name events: tracking plans, GA4, GTM, Mixpanel, PostHog, UTMs. Rate metrics…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to set up or audit analytics, or asks whether a metric or number is calculated right, what to track, or how to name events: tracking plans, GA4, GTM, Mixpanel, PostHog, UTMs. Rate metrics…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "analytics",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "aso",
@@ -1490,8 +2517,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to audit or optimize an App Store or Google Play listing, or asks which title, keywords, or screenshots to pick or why downloads are low: subtitle, description, ratings, and comparing\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to audit or optimize an App Store or Google Play listing, or asks which title, keywords, or screenshots to pick or why downloads are low: subtitle, description, ratings, and comparing…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to audit or optimize an App Store or Google Play listing, or asks which title, keywords, or screenshots to pick or why downloads are low: subtitle, description, ratings, and comparing…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "aso",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "attribution",
@@ -1512,8 +2548,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to work out which marketing drives revenue, or asks whether a channel is really working, which numbers to trust, or how to credit podcasts and dark social: attribution models, platforms\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to work out which marketing drives revenue, or asks whether a channel is really working, which numbers to trust, or how to credit podcasts and dark social: attribution models, platforms…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to work out which marketing drives revenue, or asks whether a channel is really working, which numbers to trust, or how to credit podcasts and dark social: attribution models, platforms…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "attribution",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "churn-prevention",
@@ -1534,8 +2579,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to reduce churn, or asks why customers cancel, whether to offer a discount or pause: cancellation flows, exit surveys, save offers, dunning and failed-payment recovery. For win-back\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to reduce churn, or asks why customers cancel, whether to offer a discount or pause: cancellation flows, exit surveys, save offers, dunning and failed-payment recovery. For win-back…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to reduce churn, or asks why customers cancel, whether to offer a discount or pause: cancellation flows, exit surveys, save offers, dunning and failed-payment recovery. For win-back…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "churn",
+        "prevention",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "co-marketing",
@@ -1556,8 +2611,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants co-marketing partners or joint campaigns, or asks whether a partner fits, a size mismatch matters, or how to split work and leads: integration partners, cross-promotion, co-branded\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants co-marketing partners or joint campaigns, or asks whether a partner fits, a size mismatch matters, or how to split work and leads: integration partners, cross-promotion, co-branded…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants co-marketing partners or joint campaigns, or asks whether a partner fits, a size mismatch matters, or how to split work and leads: integration partners, cross-promotion, co-branded…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "co",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "cold-email",
@@ -1578,8 +2642,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to write or run B2B cold outbound, or asks whether an opener, reason to reach out, or email works or why nobody replies: cold emails, follow-ups, sending domains, deliverability, LinkedIn,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to write or run B2B cold outbound, or asks whether an opener, reason to reach out, or email works or why nobody replies: cold emails, follow-ups, sending domains, deliverability, LinkedIn,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to write or run B2B cold outbound, or asks whether an opener, reason to reach out, or email works or why nobody replies: cold emails, follow-ups, sending domains, deliverability, LinkedIn,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "cold",
+        "email",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "community-marketing",
@@ -1600,8 +2674,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to build or grow an online community, or asks whether a community is worth it, where to host it, or why members stay quiet: Discord, Slack, forums, participation, community-led growth,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to build or grow an online community, or asks whether a community is worth it, where to host it, or why members stay quiet: Discord, Slack, forums, participation, community-led growth,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to build or grow an online community, or asks whether a community is worth it, where to host it, or why members stay quiet: Discord, Slack, forums, participation, community-led growth,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "community",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "competitor-profiling",
@@ -1622,8 +2705,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to research competitors into dated profiles, or asks what a rival charges, claims, or is doing, or whether a conclusion about them is fair: positioning, pricing, features, reviews, SEO,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to research competitors into dated profiles, or asks what a rival charges, claims, or is doing, or whether a conclusion about them is fair: positioning, pricing, features, reviews, SEO,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to research competitors into dated profiles, or asks what a rival charges, claims, or is doing, or whether a conclusion about them is fair: positioning, pricing, features, reviews, SEO,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "competitor",
+        "profiling",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "competitors",
@@ -1644,8 +2737,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to create or audit comparison and alternative pages ('X vs Y', 'X alternative', 'best X alternatives'), or asks what a public page may say about a competitor: page formats, fair claims,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to create or audit comparison and alternative pages ('X vs Y', 'X alternative', 'best X alternatives'), or asks what a public page may say about a competitor: page formats, fair claims,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to create or audit comparison and alternative pages ('X vs Y', 'X alternative', 'best X alternatives'), or asks what a public page may say about a competitor: page formats, fair claims,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "competitors",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "content-strategy",
@@ -1666,8 +2768,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to plan content, or asks which topic or piece to prioritize, what to write about, or why posts bring no customers: topic clusters, editorial calendars, roadmaps tied to customers and\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to plan content, or asks which topic or piece to prioritize, what to write about, or why posts bring no customers: topic clusters, editorial calendars, roadmaps tied to customers and…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to plan content, or asks which topic or piece to prioritize, what to write about, or why posts bring no customers: topic clusters, editorial calendars, roadmaps tied to customers and…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "content",
+        "strategy",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "conversion-tracking",
@@ -1688,8 +2800,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to set up, audit, or fix conversion tracking to Google Ads, Meta, GA4, LinkedIn, and TikTok, or asks why conversions are missing or doubled: GTM, pixels, CAPI, Enhanced Conversions,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to set up, audit, or fix conversion tracking to Google Ads, Meta, GA4, LinkedIn, and TikTok, or asks why conversions are missing or doubled: GTM, pixels, CAPI, Enhanced Conversions,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to set up, audit, or fix conversion tracking to Google Ads, Meta, GA4, LinkedIn, and TikTok, or asks why conversions are missing or doubled: GTM, pixels, CAPI, Enhanced Conversions,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "conversion",
+        "tracking",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "copy-editing",
@@ -1710,8 +2832,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to edit, tighten, proofread, or refresh existing copy, or asks whether to keep, cut, or change a line in it, without rewriting from scratch. Every edit removes AI tells: 'it's not X, it's\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to edit, tighten, proofread, or refresh existing copy, or asks whether to keep, cut, or change a line in it, without rewriting from scratch. Every edit removes AI tells: 'it's not X, it's…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to edit, tighten, proofread, or refresh existing copy, or asks whether to keep, cut, or change a line in it, without rewriting from scratch. Every edit removes AI tells: 'it's not X, it's…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "copy",
+        "editing",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "copywriting",
@@ -1732,8 +2864,16 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), or asks which headline, promise, or message to lead with. Diagnoses the input first (blank brief, real voice, or point\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), or asks which headline, promise, or message to lead with. Diagnoses the input first (blank brief, real voice, or point…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), or asks which headline, promise, or message to lead with. Diagnoses the input first (blank brief, real voice, or point…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "copywriting",
+        "seo",
+        "cro"
+      ]
     },
     {
       "id": "cro",
@@ -1754,8 +2894,16 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants more conversions from a page or form, or asks why a page isn't converting, what to change first, or whether to add or remove a field or element: landing and pricing pages, lead forms, or a\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants more conversions from a page or form, or asks why a page isn't converting, what to change first, or whether to add or remove a field or element: landing and pricing pages, lead forms, or a…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants more conversions from a page or form, or asks why a page isn't converting, what to change first, or whether to add or remove a field or element: landing and pricing pages, lead forms, or a…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "cro",
+        "seo",
+        "copywriting"
+      ]
     },
     {
       "id": "customer-research",
@@ -1776,8 +2924,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to run or synthesize customer research, or asks what customer quotes, reviews, or feedback really mean, what is safe to conclude, and what to ask next: interviews, surveys, voice of\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to run or synthesize customer research, or asks what customer quotes, reviews, or feedback really mean, what is safe to conclude, and what to ask next: interviews, surveys, voice of…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to run or synthesize customer research, or asks what customer quotes, reviews, or feedback really mean, what is safe to conclude, and what to ask next: interviews, surveys, voice of…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "customer",
+        "research",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "directory-submissions",
@@ -1798,8 +2956,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to list a product in startup, SaaS, AI, MCP, and review directories, or asks which directories are worth it or whether listings are working: Product Hunt, G2, Capterra, AlternativeTo, MCP\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to list a product in startup, SaaS, AI, MCP, and review directories, or asks which directories are worth it or whether listings are working: Product Hunt, G2, Capterra, AlternativeTo, MCP…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to list a product in startup, SaaS, AI, MCP, and review directories, or asks which directories are worth it or whether listings are working: Product Hunt, G2, Capterra, AlternativeTo, MCP…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "directory",
+        "submissions",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "emails",
@@ -1820,8 +2988,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to create or improve automated email sequences, or asks what to send, when, or whether an email or flow is working: welcome, onboarding, nurture, and win-back flows. No AI tells like 'it's\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to create or improve automated email sequences, or asks what to send, when, or whether an email or flow is working: welcome, onboarding, nurture, and win-back flows. No AI tells like 'it's…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to create or improve automated email sequences, or asks what to send, when, or whether an email or flow is working: welcome, onboarding, nurture, and win-back flows. No AI tells like 'it's…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "emails",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "events",
@@ -1842,8 +3019,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to plan, run, sponsor, or speak at events, or asks whether an event or booth is worth the money: webinars, conferences, booths, meetups, show-up rates, and follow-up into pipeline. For\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to plan, run, sponsor, or speak at events, or asks whether an event or booth is worth the money: webinars, conferences, booths, meetups, show-up rates, and follow-up into pipeline. For…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to plan, run, sponsor, or speak at events, or asks whether an event or booth is worth the money: webinars, conferences, booths, meetups, show-up rates, and follow-up into pipeline. For…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "events",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "free-tools",
@@ -1864,8 +3050,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to plan or build a free tool as marketing, or asks whether a tool idea is worth building or which one to pick: calculators, graders, generators, and other interactive tools for leads, SEO,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to plan or build a free tool as marketing, or asks whether a tool idea is worth building or which one to pick: calculators, graders, generators, and other interactive tools for leads, SEO,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to plan or build a free tool as marketing, or asks whether a tool idea is worth building or which one to pick: calculators, graders, generators, and other interactive tools for leads, SEO,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "free",
+        "tools",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "image",
@@ -1886,8 +3082,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to create, generate, edit, or optimize marketing images, or asks which approach to take (generate, design, or photograph): blog heroes, social graphics, product mockups, banners, OG\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to create, generate, edit, or optimize marketing images, or asks which approach to take (generate, design, or photograph): blog heroes, social graphics, product mockups, banners, OG…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to create, generate, edit, or optimize marketing images, or asks which approach to take (generate, design, or photograph): blog heroes, social graphics, product mockups, banners, OG…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "image",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "influencer-marketing",
@@ -1908,8 +3113,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants creator, influencer, or ambassador partnerships, or asks which creators fit, what to pay, which rights to buy, or whether a sponsorship worked: vetting, contracts, briefs, UGC, newsletter\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants creator, influencer, or ambassador partnerships, or asks which creators fit, what to pay, which rights to buy, or whether a sponsorship worked: vetting, contracts, briefs, UGC, newsletter…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants creator, influencer, or ambassador partnerships, or asks which creators fit, what to pay, which rights to buy, or whether a sponsorship worked: vetting, contracts, briefs, UGC, newsletter…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "influencer",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "launch",
@@ -1930,8 +3144,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to plan a product or feature launch, or asks whether it's ready, when to announce, or how to get noticed: Product Hunt, beta and early access, waitlists, release go-to-market, launch\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to plan a product or feature launch, or asks whether it's ready, when to announce, or how to get noticed: Product Hunt, beta and early access, waitlists, release go-to-market, launch…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to plan a product or feature launch, or asks whether it's ready, when to announce, or how to get noticed: Product Hunt, beta and early access, waitlists, release go-to-market, launch…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "launch",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "lead-magnets",
@@ -1952,8 +3175,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to plan or improve a lead magnet, or asks what to give away for emails or how much to ask in return (gating, form fields): checklists, templates, ebooks, gated guides, content upgrades.\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to plan or improve a lead magnet, or asks what to give away for emails or how much to ask in return (gating, form fields): checklists, templates, ebooks, gated guides, content upgrades.…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to plan or improve a lead magnet, or asks what to give away for emails or how much to ask in return (gating, form fields): checklists, templates, ebooks, gated guides, content upgrades.…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "lead",
+        "magnets",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "link-building",
@@ -1974,8 +3207,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants backlinks and mentions that lift rankings and AI citations, or asks how to get sites to link, whether a link tactic is safe, or where to buy placements: link gaps, unlinked mentions,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants backlinks and mentions that lift rankings and AI citations, or asks how to get sites to link, whether a link tactic is safe, or where to buy placements: link gaps, unlinked mentions,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants backlinks and mentions that lift rankings and AI citations, or asks how to get sites to link, whether a link tactic is safe, or where to buy placements: link gaps, unlinked mentions,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "link",
+        "building",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "marketing-council",
@@ -1996,8 +3239,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants several expert takes on a marketing decision, or asks what a famous marketer would say about it: a simulated board (Seth Godin, David Ogilvy, April Dunford, Byron Sharp, and more), each\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants several expert takes on a marketing decision, or asks what a famous marketer would say about it: a simulated board (Seth Godin, David Ogilvy, April Dunford, Byron Sharp, and more), each…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants several expert takes on a marketing decision, or asks what a famous marketer would say about it: a simulated board (Seth Godin, David Ogilvy, April Dunford, Byron Sharp, and more), each…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "council",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "marketing-ideas",
@@ -2018,8 +3270,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants marketing ideas or growth tactics for a software product, or asks what to try to get attention or the next customers with little time or budget, or after the obvious channels. Draws on a\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants marketing ideas or growth tactics for a software product, or asks what to try to get attention or the next customers with little time or budget, or after the obvious channels. Draws on a…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants marketing ideas or growth tactics for a software product, or asks what to try to get attention or the next customers with little time or budget, or after the obvious channels. Draws on a…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "ideas",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "marketing-loops",
@@ -2040,8 +3301,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants a recurring marketing job an AI agent runs on a cadence or trigger, or asks what a weekly or daily automated check should do, remember, and when it should stop: SEO and ads checks, churn\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants a recurring marketing job an AI agent runs on a cadence or trigger, or asks what a weekly or daily automated check should do, remember, and when it should stop: SEO and ads checks, churn…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants a recurring marketing job an AI agent runs on a cadence or trigger, or asks what a weekly or daily automated check should do, remember, and when it should stop: SEO and ads checks, churn…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "loops",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "marketing-plan",
@@ -2062,8 +3332,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants a full marketing or go-to-market plan for a client, an advised company, or their own product, or asks how to sequence or prioritize several initiatives with a fixed team and budget:\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants a full marketing or go-to-market plan for a client, an advised company, or their own product, or asks how to sequence or prioritize several initiatives with a fixed team and budget:…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants a full marketing or go-to-market plan for a client, an advised company, or their own product, or asks how to sequence or prioritize several initiatives with a fixed team and budget:…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "plan",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "marketing-psychology",
@@ -2084,8 +3363,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to apply psychology to marketing, or asks why buyers behave or value things as they do, or whether a persuasion tactic is honest: biases, mental models, anchoring, social proof, scarcity,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to apply psychology to marketing, or asks why buyers behave or value things as they do, or whether a persuasion tactic is honest: biases, mental models, anchoring, social proof, scarcity,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to apply psychology to marketing, or asks why buyers behave or value things as they do, or whether a persuasion tactic is honest: biases, mental models, anchoring, social proof, scarcity,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "psychology",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "offers",
@@ -2106,8 +3394,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to design or improve the offer itself, or asks why it isn't selling or how to add urgency honestly: value stacking, bonuses, guarantees, scarcity, payment plans, upsells. Best for\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to design or improve the offer itself, or asks why it isn't selling or how to add urgency honestly: value stacking, bonuses, guarantees, scarcity, payment plans, upsells. Best for…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to design or improve the offer itself, or asks why it isn't selling or how to add urgency honestly: value stacking, bonuses, guarantees, scarcity, payment plans, upsells. Best for…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "offers",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "onboarding",
@@ -2128,8 +3425,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants better onboarding and activation, or asks why new users don't stick or what the first session should do: first-run experience, aha moments, checklists, empty states, time to value. For the\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants better onboarding and activation, or asks why new users don't stick or what the first session should do: first-run experience, aha moments, checklists, empty states, time to value. For the…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants better onboarding and activation, or asks why new users don't stick or what the first session should do: first-run experience, aha moments, checklists, empty states, time to value. For the…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "onboarding",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "paywalls",
@@ -2150,8 +3456,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to create or improve in-app paywalls and upgrade moments, or asks when or how hard to ask free users to pay (after they've seen value): upgrade screens, upsell modals, feature gates,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to create or improve in-app paywalls and upgrade moments, or asks when or how hard to ask free users to pay (after they've seen value): upgrade screens, upsell modals, feature gates,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to create or improve in-app paywalls and upgrade moments, or asks when or how hard to ask free users to pay (after they've seen value): upgrade screens, upsell modals, feature gates,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "paywalls",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "popups",
@@ -2172,8 +3487,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to create or improve popups, modals, slide-ins, sticky bars, and banners, or asks whether one will help or annoy and when to show it: exit intent, email capture, scroll and time triggers,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to create or improve popups, modals, slide-ins, sticky bars, and banners, or asks whether one will help or annoy and when to show it: exit intent, email capture, scroll and time triggers,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to create or improve popups, modals, slide-ins, sticky bars, and banners, or asks whether one will help or annoy and when to show it: exit intent, email capture, scroll and time triggers,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "popups",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "pricing",
@@ -2194,8 +3518,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to set pricing and packaging, or asks what to charge, whether to raise prices, or how to move existing customers: tiers, value metrics, per-seat vs usage, freemium and trials, willingness\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to set pricing and packaging, or asks what to charge, whether to raise prices, or how to move existing customers: tiers, value metrics, per-seat vs usage, freemium and trials, willingness…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to set pricing and packaging, or asks what to charge, whether to raise prices, or how to move existing customers: tiers, value metrics, per-seat vs usage, freemium and trials, willingness…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "pricing",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "product-marketing",
@@ -2216,8 +3549,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to create or update the product marketing context doc (.agents/product-marketing.md), or asks what belongs in it or whether positioning or ICP is clear enough: product, ICP, positioning,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to create or update the product marketing context doc (.agents/product-marketing.md), or asks what belongs in it or whether positioning or ICP is clear enough: product, ICP, positioning,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to create or update the product marketing context doc (.agents/product-marketing.md), or asks what belongs in it or whether positioning or ICP is clear enough: product, ICP, positioning,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "product",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "programmatic-seo",
@@ -2238,8 +3580,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants SEO pages at scale from templates and data, or asks whether a page set will rank or look thin: location, integration, comparison, directory, and '[X] for [Y]' pages, each useful rather\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants SEO pages at scale from templates and data, or asks whether a page set will rank or look thin: location, integration, comparison, directory, and '[X] for [Y]' pages, each useful rather…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants SEO pages at scale from templates and data, or asks whether a page set will rank or look thin: location, integration, comparison, directory, and '[X] for [Y]' pages, each useful rather…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "programmatic",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "prospecting",
@@ -2260,8 +3611,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to find and qualify prospects for outbound, or asks who to target first, which signal to prioritize, or where to spot buyers with the problem: buying signals, enrichment, verification,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to find and qualify prospects for outbound, or asks who to target first, which signal to prioritize, or where to spot buyers with the problem: buying signals, enrichment, verification,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to find and qualify prospects for outbound, or asks who to target first, which signal to prioritize, or where to spot buyers with the problem: buying signals, enrichment, verification,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "prospecting",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "public-relations",
@@ -2282,8 +3642,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants press and media coverage, or asks what to say to a reporter, whether a story is newsworthy, or how to handle a crisis: pitches, press releases, media lists, HARO, op-eds, podcast guest\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants press and media coverage, or asks what to say to a reporter, whether a story is newsworthy, or how to handle a crisis: pitches, press releases, media lists, HARO, op-eds, podcast guest…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants press and media coverage, or asks what to say to a reporter, whether a story is newsworthy, or how to handle a crisis: pitches, press releases, media lists, HARO, op-eds, podcast guest…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "public",
+        "relations",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "referrals",
@@ -2304,8 +3674,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants referral and affiliate programs or word of mouth, or asks what to reward, how much to pay, or which loop to start with: refer-a-friend incentives, commissions and payouts, partner\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants referral and affiliate programs or word of mouth, or asks what to reward, how much to pay, or which loop to start with: refer-a-friend incentives, commissions and payouts, partner…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants referral and affiliate programs or word of mouth, or asks what to reward, how much to pay, or which loop to start with: refer-a-friend incentives, commissions and payouts, partner…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "referrals",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "reverse-engineer-marketing",
@@ -2326,8 +3705,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to know how another company grew and what to copy, or asks what a competitor did and when: a dated log of their moves against their traffic from public data, archives, job posts, reviews,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to know how another company grew and what to copy, or asks what a competitor did and when: a dated log of their moves against their traffic from public data, archives, job posts, reviews,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to know how another company grew and what to copy, or asks what a competitor did and when: a dated log of their moves against their traffic from public data, archives, job posts, reviews,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "reverse",
+        "engineer",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "revops",
@@ -2348,8 +3737,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to design revenue operations, or asks when a lead is ready for sales or why sales and marketing disagree on lead quality: lifecycle stages, MQL and SQL, scoring, routing, handoff, pipeline\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to design revenue operations, or asks when a lead is ready for sales or why sales and marketing disagree on lead quality: lifecycle stages, MQL and SQL, scoring, routing, handoff, pipeline…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to design revenue operations, or asks when a lead is ready for sales or why sales and marketing disagree on lead quality: lifecycle stages, MQL and SQL, scoring, routing, handoff, pipeline…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "revops",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "sales-enablement",
@@ -2370,8 +3768,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants sales collateral, or asks what to give a champion or rep, or how to answer an objection or make the case: decks, one-pagers, objection handling, demo scripts, talk tracks, battle cards,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants sales collateral, or asks what to give a champion or rep, or how to answer an objection or make the case: decks, one-pagers, objection handling, demo scripts, talk tracks, battle cards,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants sales collateral, or asks what to give a champion or rep, or how to answer an objection or make the case: decks, one-pagers, objection handling, demo scripts, talk tracks, battle cards,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "sales",
+        "enablement",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "schema",
@@ -2392,8 +3800,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to add, fix, or validate schema markup (JSON-LD), or asks which type fits a page or whether some markup is allowed: product, review, recipe, FAQ, rich result eligibility (FAQ no longer\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to add, fix, or validate schema markup (JSON-LD), or asks which type fits a page or whether some markup is allowed: product, review, recipe, FAQ, rich result eligibility (FAQ no longer…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to add, fix, or validate schema markup (JSON-LD), or asks which type fits a page or whether some markup is allowed: product, review, recipe, FAQ, rich result eligibility (FAQ no longer…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "schema",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "seo-audit",
@@ -2414,8 +3831,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to audit or diagnose SEO, or asks why traffic dropped, a page won't rank, or whether a setup like canonicals, hreflang, or redirects is right: technical SEO, indexing, Google updates,\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to audit or diagnose SEO, or asks why traffic dropped, a page won't rank, or whether a setup like canonicals, hreflang, or redirects is right: technical SEO, indexing, Google updates,…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to audit or diagnose SEO, or asks why traffic dropped, a page won't rank, or whether a setup like canonicals, hreflang, or redirects is right: technical SEO, indexing, Google updates,…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "seo",
+        "audit",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "signup",
@@ -2436,8 +3862,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants better signup, registration, and trial start flows, or asks which fields or steps to cut or whether to require a card: SSO and drop-off before an account exists. For what happens after\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants better signup, registration, and trial start flows, or asks which fields or steps to cut or whether to require a card: SSO and drop-off before an account exists. For what happens after…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants better signup, registration, and trial start flows, or asks which fields or steps to cut or whether to require a card: SSO and drop-off before an account exists. For what happens after…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "signup",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "site-architecture",
@@ -2458,8 +3893,18 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to plan or restructure a website, or asks which pages they need or where something belongs: hierarchy, navigation, URL structure, internal linking, website builders and migrations. Not XML\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to plan or restructure a website, or asks which pages they need or where something belongs: hierarchy, navigation, URL structure, internal linking, website builders and migrations. Not XML…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to plan or restructure a website, or asks which pages they need or where something belongs: hierarchy, navigation, URL structure, internal linking, website builders and migrations. Not XML…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "site",
+        "architecture",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "sms",
@@ -2480,8 +3925,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants SMS, MMS, or WhatsApp marketing, or asks whether texting is worth it or a message is allowed: abandoned cart, win-back, and promo texts, WhatsApp templates and windows, TCPA and A2P 10DLC\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants SMS, MMS, or WhatsApp marketing, or asks whether texting is worth it or a message is allowed: abandoned cart, win-back, and promo texts, WhatsApp templates and windows, TCPA and A2P 10DLC…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants SMS, MMS, or WhatsApp marketing, or asks whether texting is worth it or a message is allowed: abandoned cart, win-back, and promo texts, WhatsApp templates and windows, TCPA and A2P 10DLC…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "sms",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "social",
@@ -2502,8 +3956,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants organic social content for LinkedIn, X, Instagram, TikTok, or Facebook, or asks what to post, which format to favor, or from which account: posts, threads, carousels, short-form video\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants organic social content for LinkedIn, X, Instagram, TikTok, or Facebook, or asks what to post, which format to favor, or from which account: posts, threads, carousels, short-form video…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants organic social content for LinkedIn, X, Instagram, TikTok, or Facebook, or asks what to post, which format to favor, or from which account: posts, threads, carousels, short-form video…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "social",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "video",
@@ -2524,8 +3987,17 @@
       ],
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
-      "purpose": "When the user wants to create video with AI tools or code, or asks which approach to use (screen recording, AI avatar, generated, or templated) or how to make videos repeatably: product demos, AI generation\u2026",
-      "security_notes": "Part of coreyhaines31/marketingskills (MIT)."
+      "purpose": "When the user wants to create video with AI tools or code, or asks which approach to use (screen recording, AI avatar, generated, or templated) or how to make videos repeatably: product demos, AI generation…",
+      "security_notes": "Part of coreyhaines31/marketingskills (MIT).",
+      "when_to_use": "When the user wants to create video with AI tools or code, or asks which approach to use (screen recording, AI avatar, generated, or templated) or how to make videos repeatably: product demos, AI generation…",
+      "tags": [
+        "marketing",
+        "marketingskills",
+        "video",
+        "seo",
+        "cro",
+        "copywriting"
+      ]
     },
     {
       "id": "grill-me",
@@ -2547,7 +4019,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Relentlessly interrogates project ideas and plans until every branch of the design tree is resolved.",
-      "security_notes": "Markdown-only instruction skill."
+      "security_notes": "Markdown-only instruction skill.",
+      "when_to_use": "Relentlessly interrogates project ideas and plans until every branch of the design tree is resolved.",
+      "tags": [
+        "planning",
+        "planning-core",
+        "grill",
+        "me",
+        "specs",
+        "architecture",
+        "domain-modeling"
+      ]
     },
     {
       "id": "domain-modeling",
@@ -2569,7 +4051,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Defines application entities, relationships, ubiquitous language (GLOSSARY.md), and ADRs.",
-      "security_notes": "Writes GLOSSARY.md and docs/adr/ files inside workspace."
+      "security_notes": "Writes GLOSSARY.md and docs/adr/ files inside workspace.",
+      "when_to_use": "Defines application entities, relationships, ubiquitous language (GLOSSARY.md), and ADRs.",
+      "tags": [
+        "architecture",
+        "planning-core",
+        "domain",
+        "modeling",
+        "planning",
+        "specs",
+        "domain-modeling"
+      ]
     },
     {
       "id": "improve-codebase-architecture",
@@ -2591,7 +4083,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Scans a codebase for module deepening and seam improvements, presenting structural proposals.",
-      "security_notes": "Markdown-only instruction skill."
+      "security_notes": "Markdown-only instruction skill.",
+      "when_to_use": "Scans a codebase for module deepening and seam improvements, presenting structural proposals.",
+      "tags": [
+        "architecture",
+        "planning-core",
+        "improve",
+        "codebase",
+        "planning",
+        "specs",
+        "domain-modeling"
+      ]
     },
     {
       "id": "security-audit",
@@ -2614,7 +4116,14 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Multi-phase AI-assisted security audit (unit review, diff review, six-phase sandboxed audit) with evidence verification.",
-      "security_notes": "Always copy (never symlink); use disposable container/sbx when auditing untrusted repos."
+      "security_notes": "Always copy (never symlink); use disposable container/sbx when auditing untrusted repos.",
+      "when_to_use": "Multi-phase AI-assisted security audit (unit review, diff review, six-phase sandboxed audit) with evidence verification.",
+      "tags": [
+        "security",
+        "audit",
+        "vulnerabilities",
+        "sast"
+      ]
     },
     {
       "id": "creator-kit-project-documentation",
@@ -2626,7 +4135,7 @@
       "repository": "local://skills/documentation/creator-kit-project-documentation",
       "upstream_skill_slug": "creator-kit-project-documentation",
       "skill_md_path": "skills/documentation/creator-kit-project-documentation/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": "skills/documentation/creator-kit-project-documentation",
       "install_command_project": "./scripts/install.sh --skill creator-kit-project-documentation --scope project",
@@ -2635,7 +4144,17 @@
       "antigravity_support": "native",
       "vercel_skills_cli": false,
       "purpose": "Generates and maintains README, ARCHITECTURE, API, CONTRIBUTING, CHANGELOG, SECURITY, and env-var docs grounded in the codebase.",
-      "security_notes": "Never commits real secret values; documents only variable names and placeholders."
+      "security_notes": "Never commits real secret values; documents only variable names and placeholders.",
+      "when_to_use": "Generates and maintains README, ARCHITECTURE, API, CONTRIBUTING, CHANGELOG, SECURITY, and env-var docs grounded in the codebase.",
+      "tags": [
+        "documentation",
+        "creator",
+        "kit",
+        "project",
+        "readme",
+        "architecture",
+        "api-docs"
+      ]
     },
     {
       "id": "remotion-best-practices",
@@ -2657,7 +4176,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Umbrella skill for programmatic React/Remotion video production, compositions, rendering, and licensing checks.",
-      "security_notes": "Verify Remotion framework commercial license requirements for companies >3 employees."
+      "security_notes": "Verify Remotion framework commercial license requirements for companies >3 employees.",
+      "when_to_use": "Umbrella skill for programmatic React/Remotion video production, compositions, rendering, and licensing checks.",
+      "tags": [
+        "animation",
+        "remotion",
+        "best",
+        "practices",
+        "manim",
+        "motion-graphics",
+        "video"
+      ]
     },
     {
       "id": "manim-development",
@@ -2669,7 +4198,7 @@
       "repository": "local://skills/animation/manim-development",
       "upstream_skill_slug": "manim-development",
       "skill_md_path": "skills/animation/manim-development/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": "skills/animation/manim-development",
       "install_command_project": "./scripts/install.sh --skill manim-development --scope project",
@@ -2680,7 +4209,16 @@
       "antigravity_support": "native",
       "vercel_skills_cli": false,
       "purpose": "Creates mathematical animations, educational explainers, diagrams, and scientific visualisations using Manim Community Edition.",
-      "security_notes": "Local Python/LaTeX rendering only. Enforces Manim Community Edition API."
+      "security_notes": "Local Python/LaTeX rendering only. Enforces Manim Community Edition API.",
+      "when_to_use": "Creates mathematical animations, educational explainers, diagrams, and scientific visualisations using Manim Community Edition.",
+      "tags": [
+        "animation",
+        "manim",
+        "development",
+        "remotion",
+        "motion-graphics",
+        "video"
+      ]
     },
     {
       "id": "blender-web-gpu",
@@ -2692,7 +4230,7 @@
       "repository": "local://skills/animation/blender-web-gpu",
       "upstream_skill_slug": "blender-web-gpu",
       "skill_md_path": "skills/animation/blender-web-gpu/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": "skills/animation/blender-web-gpu",
       "install_command_project": "./scripts/install.sh --skill blender-web-gpu --scope project",
@@ -2703,7 +4241,18 @@
       "antigravity_support": "native",
       "vercel_skills_cli": false,
       "purpose": "Audits, repairs, and prepares Blender projects for headless Web GPU rendering (NVIDIA L4, Cycles OptiX/CUDA, env-var frame controls).",
-      "security_notes": "Enforces explicit GPU checks (never silent CPU fallback) and normalized Linux paths."
+      "security_notes": "Enforces explicit GPU checks (never silent CPU fallback) and normalized Linux paths.",
+      "when_to_use": "Audits, repairs, and prepares Blender projects for headless Web GPU rendering (NVIDIA L4, Cycles OptiX/CUDA, env-var frame controls).",
+      "tags": [
+        "animation",
+        "blender-3d",
+        "blender",
+        "web",
+        "gpu",
+        "3d",
+        "rendering",
+        "video"
+      ]
     },
     {
       "id": "procedural-blender-animation",
@@ -2725,7 +4274,17 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Pilot skill for directing, building, animating, reviewing, and delivering short 3D films in Blender via Python.",
-      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT)."
+      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT).",
+      "when_to_use": "Pilot skill for directing, building, animating, reviewing, and delivering short 3D films in Blender via Python.",
+      "tags": [
+        "animation",
+        "blender-3d",
+        "procedural",
+        "blender",
+        "3d",
+        "rendering",
+        "video"
+      ]
     },
     {
       "id": "three-d-modeling",
@@ -2747,7 +4306,18 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Builds procedural 3D meshes in Blender from references: proportions, silhouettes, sets, props, and interfaces.",
-      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT)."
+      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT).",
+      "when_to_use": "Builds procedural 3D meshes in Blender from references: proportions, silhouettes, sets, props, and interfaces.",
+      "tags": [
+        "animation",
+        "blender-3d",
+        "three",
+        "modeling",
+        "blender",
+        "3d",
+        "rendering",
+        "video"
+      ]
     },
     {
       "id": "three-d-rigging",
@@ -2769,7 +4339,18 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Builds and validates procedural Blender animation rigs, control interfaces, and deformation tests.",
-      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT)."
+      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT).",
+      "when_to_use": "Builds and validates procedural Blender animation rigs, control interfaces, and deformation tests.",
+      "tags": [
+        "animation",
+        "blender-3d",
+        "three",
+        "rigging",
+        "blender",
+        "3d",
+        "rendering",
+        "video"
+      ]
     },
     {
       "id": "three-d-body-animation",
@@ -2791,7 +4372,18 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Directs character body acting, golden poses, weight, timing, overlap, and mocap retargeting.",
-      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT)."
+      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT).",
+      "when_to_use": "Directs character body acting, golden poses, weight, timing, overlap, and mocap retargeting.",
+      "tags": [
+        "animation",
+        "blender-3d",
+        "three",
+        "body",
+        "blender",
+        "3d",
+        "rendering",
+        "video"
+      ]
     },
     {
       "id": "three-d-hands-contacts",
@@ -2813,7 +4405,19 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Animates readable hand gestures, grips, and numerically audited surface contacts.",
-      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT)."
+      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT).",
+      "when_to_use": "Animates readable hand gestures, grips, and numerically audited surface contacts.",
+      "tags": [
+        "animation",
+        "blender-3d",
+        "three",
+        "hands",
+        "contacts",
+        "blender",
+        "3d",
+        "rendering",
+        "video"
+      ]
     },
     {
       "id": "three-d-staging",
@@ -2835,7 +4439,18 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Designs 3D story beats, illustrated storyboards, camera staging, and commercial visual grammar.",
-      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT)."
+      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT).",
+      "when_to_use": "Designs 3D story beats, illustrated storyboards, camera staging, and commercial visual grammar.",
+      "tags": [
+        "animation",
+        "blender-3d",
+        "three",
+        "staging",
+        "blender",
+        "3d",
+        "rendering",
+        "video"
+      ]
     },
     {
       "id": "three-d-mise-en-scene",
@@ -2857,7 +4472,20 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Measured directing pass for framing, cuts, speed ramps, retiming, animatics, and shared timelines.",
-      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT)."
+      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT).",
+      "when_to_use": "Measured directing pass for framing, cuts, speed ramps, retiming, animatics, and shared timelines.",
+      "tags": [
+        "animation",
+        "blender-3d",
+        "three",
+        "mise",
+        "en",
+        "scene",
+        "blender",
+        "3d",
+        "rendering",
+        "video"
+      ]
     },
     {
       "id": "three-d-lookdev",
@@ -2879,7 +4507,18 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Develops reproducible Blender materials, photographic texturing, lighting, and anti-plastic lookdev.",
-      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT)."
+      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT).",
+      "when_to_use": "Develops reproducible Blender materials, photographic texturing, lighting, and anti-plastic lookdev.",
+      "tags": [
+        "animation",
+        "blender-3d",
+        "three",
+        "lookdev",
+        "blender",
+        "3d",
+        "rendering",
+        "video"
+      ]
     },
     {
       "id": "three-d-quality-review",
@@ -2901,7 +4540,19 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Independent evidence-based 3D review gate checking golden poses, 12 principles, contacts, and framing.",
-      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT)."
+      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT).",
+      "when_to_use": "Independent evidence-based 3D review gate checking golden poses, 12 principles, contacts, and framing.",
+      "tags": [
+        "animation",
+        "blender-3d",
+        "three",
+        "quality",
+        "review",
+        "blender",
+        "3d",
+        "rendering",
+        "video"
+      ]
     },
     {
       "id": "three-d-finishing",
@@ -2923,7 +4574,18 @@
       "antigravity_support": "compatible-open-standard",
       "vercel_skills_cli": true,
       "purpose": "Final film assembly in Blender and FFmpeg: editing, 2D titles, film-print grading, sound mix, and delivery.",
-      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT)."
+      "security_notes": "Part of remi-kailli/blender-procedural-animation-skill (MIT).",
+      "when_to_use": "Final film assembly in Blender and FFmpeg: editing, 2D titles, film-print grading, sound mix, and delivery.",
+      "tags": [
+        "animation",
+        "blender-3d",
+        "three",
+        "finishing",
+        "blender",
+        "3d",
+        "rendering",
+        "video"
+      ]
     },
     {
       "id": "video-orchestrator",
@@ -2935,7 +4597,7 @@
       "repository": "local://.agents/skills/video-orchestrator",
       "upstream_skill_slug": "video-orchestrator",
       "skill_md_path": ".agents/skills/video-orchestrator/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": ".agents/skills/video-orchestrator",
       "install_command_project": "./scripts/install.sh --skill video-orchestrator --scope project",
@@ -2945,8 +4607,17 @@
       ],
       "antigravity_support": "native",
       "vercel_skills_cli": true,
-      "purpose": "Main coordinator for Creator Kit's 10-stage video production pipeline: setup, approval gates, status tracking, and tool readiness.",
-      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill."
+      "purpose": "Guides end-to-end video production workflows across research, scriptwriting, storyboarding, Manim/Remotion/Blender scenes, audio, assembly, and QC.",
+      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill.",
+      "when_to_use": "Use when starting or coordinating a video project, explainer, or YouTube production using CreatorKit video skills and media tools.",
+      "tags": [
+        "video",
+        "video-pipeline",
+        "orchestrator",
+        "production",
+        "script",
+        "storyboard"
+      ]
     },
     {
       "id": "video-research",
@@ -2958,7 +4629,7 @@
       "repository": "local://.agents/skills/video-research",
       "upstream_skill_slug": "video-research",
       "skill_md_path": ".agents/skills/video-research/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": ".agents/skills/video-research",
       "install_command_project": "./scripts/install.sh --skill video-research --scope project",
@@ -2967,7 +4638,16 @@
       "antigravity_support": "native",
       "vercel_skills_cli": true,
       "purpose": "Researches topics for educational/technical videos, verifies factual claims against primary sources, and builds cited briefs.",
-      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill."
+      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill.",
+      "when_to_use": "Researches topics for educational/technical videos, verifies factual claims against primary sources, and builds cited briefs.",
+      "tags": [
+        "video",
+        "video-pipeline",
+        "research",
+        "production",
+        "script",
+        "storyboard"
+      ]
     },
     {
       "id": "video-scriptwriter",
@@ -2979,7 +4659,7 @@
       "repository": "local://.agents/skills/video-scriptwriter",
       "upstream_skill_slug": "video-scriptwriter",
       "skill_md_path": ".agents/skills/video-scriptwriter/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": ".agents/skills/video-scriptwriter",
       "install_command_project": "./scripts/install.sh --skill video-scriptwriter --scope project",
@@ -2988,7 +4668,16 @@
       "antigravity_support": "native",
       "vercel_skills_cli": true,
       "purpose": "Converts approved research into structured video outlines, conversational narration (~130-150 wpm), hooks, and visual cues.",
-      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill."
+      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill.",
+      "when_to_use": "Converts approved research into structured video outlines, conversational narration (~130-150 wpm), hooks, and visual cues.",
+      "tags": [
+        "video",
+        "video-pipeline",
+        "scriptwriter",
+        "production",
+        "script",
+        "storyboard"
+      ]
     },
     {
       "id": "video-storyboard",
@@ -3000,7 +4689,7 @@
       "repository": "local://.agents/skills/video-storyboard",
       "upstream_skill_slug": "video-storyboard",
       "skill_md_path": ".agents/skills/video-storyboard/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": ".agents/skills/video-storyboard",
       "install_command_project": "./scripts/install.sh --skill video-storyboard --scope project",
@@ -3009,7 +4698,15 @@
       "antigravity_support": "native",
       "vercel_skills_cli": true,
       "purpose": "Transforms approved scripts into scene-by-scene visual storyboards, asset manifests, and structured scenes.json.",
-      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill."
+      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill.",
+      "when_to_use": "Transforms approved scripts into scene-by-scene visual storyboards, asset manifests, and structured scenes.json.",
+      "tags": [
+        "video",
+        "video-pipeline",
+        "storyboard",
+        "production",
+        "script"
+      ]
     },
     {
       "id": "video-manim-animator",
@@ -3021,7 +4718,7 @@
       "repository": "local://.agents/skills/video-manim-animator",
       "upstream_skill_slug": "video-manim-animator",
       "skill_md_path": ".agents/skills/video-manim-animator/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": ".agents/skills/video-manim-animator",
       "install_command_project": "./scripts/install.sh --skill video-manim-animator --scope project",
@@ -3032,7 +4729,17 @@
       "antigravity_support": "native",
       "vercel_skills_cli": true,
       "purpose": "Generates, previews, validates, and exports modular mathematical and technical scenes using Manim Community Edition.",
-      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill."
+      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill.",
+      "when_to_use": "Generates, previews, validates, and exports modular mathematical and technical scenes using Manim Community Edition.",
+      "tags": [
+        "video",
+        "video-pipeline",
+        "manim",
+        "animator",
+        "production",
+        "script",
+        "storyboard"
+      ]
     },
     {
       "id": "video-remotion-animator",
@@ -3044,7 +4751,7 @@
       "repository": "local://.agents/skills/video-remotion-animator",
       "upstream_skill_slug": "video-remotion-animator",
       "skill_md_path": ".agents/skills/video-remotion-animator/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": ".agents/skills/video-remotion-animator",
       "install_command_project": "./scripts/install.sh --skill video-remotion-animator --scope project",
@@ -3055,7 +4762,17 @@
       "antigravity_support": "native",
       "vercel_skills_cli": true,
       "purpose": "Creates deterministic React/TypeScript motion graphics scenes using Remotion for typography, charts, and UI demos.",
-      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill."
+      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill.",
+      "when_to_use": "Creates deterministic React/TypeScript motion graphics scenes using Remotion for typography, charts, and UI demos.",
+      "tags": [
+        "video",
+        "video-pipeline",
+        "remotion",
+        "animator",
+        "production",
+        "script",
+        "storyboard"
+      ]
     },
     {
       "id": "video-blender-animator",
@@ -3067,7 +4784,7 @@
       "repository": "local://.agents/skills/video-blender-animator",
       "upstream_skill_slug": "video-blender-animator",
       "skill_md_path": ".agents/skills/video-blender-animator/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": ".agents/skills/video-blender-animator",
       "install_command_project": "./scripts/install.sh --skill video-blender-animator --scope project",
@@ -3078,7 +4795,17 @@
       "antigravity_support": "native",
       "vercel_skills_cli": true,
       "purpose": "Builds and renders scripted 3D scenes, camera animations, lighting, and materials in Blender.",
-      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill."
+      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill.",
+      "when_to_use": "Builds and renders scripted 3D scenes, camera animations, lighting, and materials in Blender.",
+      "tags": [
+        "video",
+        "video-pipeline",
+        "blender",
+        "animator",
+        "production",
+        "script",
+        "storyboard"
+      ]
     },
     {
       "id": "video-audio-producer",
@@ -3090,7 +4817,7 @@
       "repository": "local://.agents/skills/video-audio-producer",
       "upstream_skill_slug": "video-audio-producer",
       "skill_md_path": ".agents/skills/video-audio-producer/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": ".agents/skills/video-audio-producer",
       "install_command_project": "./scripts/install.sh --skill video-audio-producer --scope project",
@@ -3099,7 +4826,17 @@
       "antigravity_support": "native",
       "vercel_skills_cli": true,
       "purpose": "Prepares, cleans, organises, and mixes creator narration, music, and sound effects into 48 kHz WAV stems.",
-      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill."
+      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill.",
+      "when_to_use": "Prepares, cleans, organises, and mixes creator narration, music, and sound effects into 48 kHz WAV stems.",
+      "tags": [
+        "video",
+        "video-pipeline",
+        "audio",
+        "producer",
+        "production",
+        "script",
+        "storyboard"
+      ]
     },
     {
       "id": "video-assembler",
@@ -3111,7 +4848,7 @@
       "repository": "local://.agents/skills/video-assembler",
       "upstream_skill_slug": "video-assembler",
       "skill_md_path": ".agents/skills/video-assembler/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": ".agents/skills/video-assembler",
       "install_command_project": "./scripts/install.sh --skill video-assembler --scope project",
@@ -3120,7 +4857,16 @@
       "antigravity_support": "native",
       "vercel_skills_cli": true,
       "purpose": "Organises approved scenes, audio stems, edit decision lists, and visual assets into a DaVinci Resolve package.",
-      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill."
+      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill.",
+      "when_to_use": "Organises approved scenes, audio stems, edit decision lists, and visual assets into a DaVinci Resolve package.",
+      "tags": [
+        "video",
+        "video-pipeline",
+        "assembler",
+        "production",
+        "script",
+        "storyboard"
+      ]
     },
     {
       "id": "video-quality-control",
@@ -3132,7 +4878,7 @@
       "repository": "local://.agents/skills/video-quality-control",
       "upstream_skill_slug": "video-quality-control",
       "skill_md_path": ".agents/skills/video-quality-control/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": ".agents/skills/video-quality-control",
       "install_command_project": "./scripts/install.sh --skill video-quality-control --scope project",
@@ -3143,7 +4889,17 @@
       "antigravity_support": "native",
       "vercel_skills_cli": true,
       "purpose": "Independently verifies research claims, script alignment, storyboard coverage, media specs, licences, and release checklists.",
-      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill."
+      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill.",
+      "when_to_use": "Independently verifies research claims, script alignment, storyboard coverage, media specs, licences, and release checklists.",
+      "tags": [
+        "video",
+        "video-pipeline",
+        "quality",
+        "control",
+        "production",
+        "script",
+        "storyboard"
+      ]
     },
     {
       "id": "video-obsidian-archivist",
@@ -3155,7 +4911,7 @@
       "repository": "local://.agents/skills/video-obsidian-archivist",
       "upstream_skill_slug": "video-obsidian-archivist",
       "skill_md_path": ".agents/skills/video-obsidian-archivist/SKILL.md",
-      "license": "MIT",
+      "license": "GPL-3.0-or-later",
       "install_method": "local-copy",
       "local_source_path": ".agents/skills/video-obsidian-archivist",
       "install_command_project": "./scripts/install.sh --skill video-obsidian-archivist --scope project",
@@ -3166,7 +4922,17 @@
       "antigravity_support": "native",
       "vercel_skills_cli": true,
       "purpose": "Non-destructively archives approved video projects, research notes, sources, scripts, and logs into Obsidian.",
-      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill."
+      "security_notes": "Core CreatorKit Studio 10-stage video pipeline skill.",
+      "when_to_use": "Non-destructively archives approved video projects, research notes, sources, scripts, and logs into Obsidian.",
+      "tags": [
+        "video",
+        "video-pipeline",
+        "obsidian",
+        "archivist",
+        "production",
+        "script",
+        "storyboard"
+      ]
     }
   ]
 }

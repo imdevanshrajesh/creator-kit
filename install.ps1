@@ -38,7 +38,7 @@ try {
   }
   New-Item -ItemType Directory -Path $InstallDir | Out-Null
 
-  $IncludeItems = @("creator-kit", "creator-kit.cmd", "creator-kit.ps1", "package.json", "LICENSE", "THIRD_PARTY_NOTICES.md", "assets", "bin", "catalog", "config", "docs", "mcp", "packages", "plugins", "scripts", "skills", "templates", "workflows")
+  $IncludeItems = @("creator-kit", "creator-kit.cmd", "creator-kit.ps1", "package.json", "LICENSE", "THIRD_PARTY_NOTICES.md", "assets", "catalog", "docs", "mcp", "packages", "plugins", "scripts", "skills", "templates", "workflows")
   foreach ($Item in $IncludeItems) {
     $Src = Join-Path $RootFolder.FullName $Item
     if (Test-Path $Src) {
@@ -83,9 +83,9 @@ exit `$LASTEXITCODE
 
   Write-Host "[OK]    Installed CreatorKit Studio CLI & TUI runtime -> $InstallDir"
   Write-Host ""
-  Write-Host "Ready! Run from any directory to launch the interactive TUI:"
+  Write-Host "Ready! Run from any directory to launch first-time setup & the interactive TUI:"
   Write-Host "  creator-kit"
-  Write-Host "  creator-kit install --pack superpowers --agent antigravity --scope global"
+  Write-Host "  creator-kit install --pack autopilot --agent antigravity --scope global"
 }
 finally {
   if (Test-Path $TmpDir) {

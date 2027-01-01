@@ -38,8 +38,8 @@ assert_fail() {
 echo "=== Running Creator Kit Test Suite ==="
 echo "Isolated temp dir: ${TMP_DIR}"
 
-# 1. Syntax checks on all scripts, ./creator-kit, ./bin/creator-kit, and scripts/creator_stack.mjs
-for s in "${REPO_ROOT}"/install.sh "${REPO_ROOT}"/creator-kit "${REPO_ROOT}"/bin/creator-kit "${REPO_ROOT}"/scripts/*.sh "${REPO_ROOT}"/scripts/lib/*.sh "${REPO_ROOT}"/tools/security/*.sh "${REPO_ROOT}"/tests/*.sh; do
+# 1. Syntax checks on all scripts, ./creator-kit, and scripts/creator_stack.mjs
+for s in "${REPO_ROOT}"/install.sh "${REPO_ROOT}"/creator-kit "${REPO_ROOT}"/scripts/*.sh "${REPO_ROOT}"/scripts/lib/*.sh "${REPO_ROOT}"/tools/security/*.sh "${REPO_ROOT}"/tests/*.sh; do
   assert_ok "Bash syntax check: $(basename "${s}")" bash -n "${s}"
 done
 if command -v node >/dev/null 2>&1; then
@@ -49,10 +49,11 @@ if command -v node >/dev/null 2>&1; then
   done
 fi
 
-# 1b. Creator Kit video production Python CLI checks
-assert_ok "Creator Kit Python CLI help works via bin/creator-kit" "${REPO_ROOT}/bin/creator-kit" help
-assert_ok "Creator Kit Python CLI config check works via ./creator-kit" "${REPO_ROOT}/creator-kit" config check
-assert_ok "Creator Kit Python CLI tools check works via ./creator-kit" "${REPO_ROOT}/creator-kit" tools
+# 1b. Removed video project manager checks & GPL-3.0-or-later license checks
+assert_ok "Video project manager scripts and config are removed" \
+  test ! -e "${REPO_ROOT}/bin/creator-kit" -a ! -e "${REPO_ROOT}/scripts/creator.py" -a ! -e "${REPO_ROOT}/config/creator-kit.config.json"
+assert_ok "LICENSE is GNU GPLv3 and package.json + custom skills use GPL-3.0-or-later" \
+  bash -c 'grep -q "GNU GENERAL PUBLIC LICENSE" "$1/LICENSE" && grep -q "Version 3" "$1/LICENSE" && grep -q "GPL-3.0-or-later" "$1/package.json" && node -e "import(\"$1/packages/catalogue/index.mjs\").then(m => { const c = m.loadCatalogue(); if (c.skills.skills.filter(s => s.install_method === \"local-copy\").some(s => s.license !== \"GPL-3.0-or-later\")) process.exit(1); })"' _ "${REPO_ROOT}"
 
 # 2. Verify script passes on repo catalogs and custom SKILL.md files (including all 11 video-* skills)
 assert_ok "verify.sh validates catalogs and custom skills" \
@@ -289,8 +290,15 @@ chmod +x "${TMP_DIR}/fake-sbx"
 assert_ok "docker-sandbox verify passes when sbx binary is present" \
   env CREATOR_KIT_SBX_BIN="${TMP_DIR}/fake-sbx" "${REPO_ROOT}/creator-kit" docker-sandbox verify
 
-assert_ok "Shared catalogue validator passes on all 6 catalogs (139 skills, 16 packs, 32 apps, 12 resources, 9 MCPs)" \
-  node -e "import('${REPO_ROOT}/packages/catalogue/index.mjs').then(m => { const c = m.loadCatalogue(); if (c.applications.applications.length !== 32 || c.applications.categories.length !== 9 || c.resources.resources.length !== 12 || c.resources.categories.length !== 7 || c.mcp.servers.length !== 9 || c.skills.skills.length !== 139 || c.skills.packs.length !== 16) process.exit(1); })"
+assert_ok "Shared catalogue validator passes on all 6 catalogs (141 skills, 17 packs, 32 apps, 12 resources, 9 MCPs, rich descriptions)" \
+  node -e "import('${REPO_ROOT}/packages/catalogue/index.mjs').then(m => {
+    const c = m.loadCatalogue();
+    if (c.applications.applications.length !== 32 || c.applications.categories.length !== 9 || c.resources.resources.length !== 12 || c.resources.categories.length !== 7 || c.mcp.servers.length !== 9 || c.skills.skills.length !== 141 || c.skills.packs.length !== 17) process.exit(1);
+    for (const s of c.skills.skills) { if (!s.when_to_use || !Array.isArray(s.tags) || s.tags.length === 0) process.exit(1); }
+    for (const p of c.skills.packs) { if (!p.when_to_use || !Array.isArray(p.tags) || p.tags.length === 0) process.exit(1); }
+    for (const mcp of c.mcp.servers) { if (!mcp.description || !mcp.when_to_use || !Array.isArray(mcp.tags) || mcp.tags.length === 0) process.exit(1); }
+    for (const t of c.tools.tools) { if (!t.description || !t.when_to_use || !Array.isArray(t.tags) || t.tags.length === 0) process.exit(1); }
+  })"
 
 cat > "${TMP_DIR}/bad-apps.json" <<'JSON'
 { "categories": ["Coding & AI"], "applications": [{ "id": "bad", "name": "Bad App", "category": "Unknown", "description": "x", "url": "not-a-url", "domain": "x", "platforms": ["macOS"], "platform_verified": false }] }
@@ -380,8 +388,8 @@ assert_ok "mcp list and mcp install (blender-mcp, awwwards-mcp, coding MCPs) suc
   ' _ "${REPO_ROOT}" "${TMP_DIR}/proj_pack_doc"
 assert_fail "filesystem-mcp rejects scoping to HOME directory" \
   "${REPO_ROOT}/creator-kit" mcp install filesystem-mcp --scope project --project-dir "${HOME}"
-assert_ok "commandExistsFast and TUI navigation (including 8:Apps and 9:Resources) render cleanly without errors" \
-  bash -c 'printf "1j2j4j5j7j8j\r9j\rq" | "$1/creator-kit" tui --dry-run >/dev/null && node -e "import(\"$1/packages/core/index.mjs\").then(m => { if (!m.commandExistsFast(\"node\") || m.commandExistsFast(\"definitely-nonexistent-bin-xyz\")) process.exit(1); })"' _ "${REPO_ROOT}"
+assert_ok "commandExistsFast and TUI navigation (including 7:Apps and 8:Resources) render cleanly without errors" \
+  bash -c 'printf "1j2j4j5j6j7j\r8j\rq" | CREATOR_KIT_SKIP_SETUP=1 "$1/creator-kit" tui --dry-run >/dev/null && node -e "import(\"$1/packages/core/index.mjs\").then(m => { if (!m.commandExistsFast(\"node\") || m.commandExistsFast(\"definitely-nonexistent-bin-xyz\")) process.exit(1); })"' _ "${REPO_ROOT}"
 assert_ok "repair un-nests double-nested skill and prunes stale manifest entry" \
   bash -c '
     mkdir -p "$2/.agents/skills/creator-kit-project-documentation/creator-kit-project-documentation"
@@ -444,6 +452,64 @@ assert_ok "install.sh installs git-clone skill cleanly (--force)" \
   "${REPO_ROOT}/scripts/install.sh" --skill demo-git-skill --force --project-dir "${TMP_DIR}/proj_git_skill"
 assert_ok "./creator-kit uninstall removes git-clone skill cleanly" \
   "${REPO_ROOT}/creator-kit" uninstall --skill demo-git-skill --project-dir "${TMP_DIR}/proj_git_skill"
+
+# 18. Autopilot auto-discovery skills, prefs, catalog, recommend, and TUI First-Time Setup Wizard
+mkdir -p "${TMP_DIR}/proj_autopilot"
+assert_ok "./creator-kit install --pack autopilot installs both autopilot skills" \
+  "${REPO_ROOT}/creator-kit" install --pack autopilot --project-dir "${TMP_DIR}/proj_autopilot"
+assert_ok "creator-kit-autopilot and creator-kit-stack-advisor SKILL.md files exist" \
+  test -f "${TMP_DIR}/proj_autopilot/.agents/skills/creator-kit-autopilot/SKILL.md" -a -f "${TMP_DIR}/proj_autopilot/.agents/skills/creator-kit-stack-advisor/SKILL.md"
+assert_ok "./creator-kit verify passes on autopilot pack" \
+  "${REPO_ROOT}/creator-kit" verify --project-dir "${TMP_DIR}/proj_autopilot"
+
+export CREATOR_KIT_PREFS_FILE="${TMP_DIR}/isolated_prefs.json"
+assert_ok "./creator-kit prefs --json defaults to antigravity + global" \
+  bash -c '"$1/creator-kit" prefs --json | node -e "const d = JSON.parse(require(\"fs\").readFileSync(0,\"utf8\")); if (d.preferences.default_agent !== \"antigravity\" || d.preferences.default_scope !== \"global\" || d.preferences.first_run_completed !== false) process.exit(1);"' _ "${REPO_ROOT}"
+assert_ok "./creator-kit prefs set updates saved preferences cleanly" \
+  bash -c '"$1/creator-kit" prefs set --agent codex --scope project --project-dir "$2" && "$1/creator-kit" prefs --json | node -e "const d = JSON.parse(require(\"fs\").readFileSync(0,\"utf8\")); if (d.preferences.default_agent !== \"codex\" || d.preferences.default_scope !== \"project\" || !d.preferences.first_run_completed) process.exit(1);"' _ "${REPO_ROOT}" "${TMP_DIR}/proj_autopilot"
+assert_ok "./creator-kit prefs reset clears saved preferences" \
+  "${REPO_ROOT}/creator-kit" prefs reset
+
+assert_ok "./creator-kit catalog --query frontend --json returns matching skills & MCPs" \
+  bash -c '"$1/creator-kit" catalog --query frontend --json | node -e "const d = JSON.parse(require(\"fs\").readFileSync(0,\"utf8\")); if (!d.skills.some(s => s.id === \"ui-ux-pro-max\") || !d.mcps.some(m => m.id === \"chrome-devtools-mcp\")) process.exit(1);"' _ "${REPO_ROOT}"
+
+mkdir -p "${TMP_DIR}/proj_nextjs"
+cat > "${TMP_DIR}/proj_nextjs/package.json" <<'JSON'
+{"name":"demo-web","dependencies":{"next":"15.0.0","react":"19.0.0","tailwindcss":"4.0.0"}}
+JSON
+assert_ok "./creator-kit recommend detects Next.js/React/Tailwind project signals" \
+  bash -c '"$1/creator-kit" recommend --project-dir "$2" --query "landing page" --scope project --json | node -e "const d = JSON.parse(require(\"fs\").readFileSync(0,\"utf8\")); if (!d.project.signals.includes(\"frontend\") || !d.project.signals.includes(\"nextjs\") || !d.recommendedPacks.some(p => p.id === \"ui-ux-pro-max\")) process.exit(1);"' _ "${REPO_ROOT}" "${TMP_DIR}/proj_nextjs"
+
+mkdir -p "${TMP_DIR}/proj_video_detect"
+touch "${TMP_DIR}/proj_video_detect/scene.blend" "${TMP_DIR}/proj_video_detect/storyboard.md"
+assert_ok "./creator-kit recommend auto-detects video & 3D skills and blender-mcp" \
+  bash -c '"$1/creator-kit" recommend --project-dir "$2" --query "youtube explainer video" --scope project --json | node -e "const d = JSON.parse(require(\"fs\").readFileSync(0,\"utf8\")); if (!d.project.signals.includes(\"video\") || !d.project.signals.includes(\"blender\") || !d.recommendedPacks.some(p => p.id === \"video-pipeline\") || !d.recommendedMcps.some(m => m.id === \"blender-mcp\")) process.exit(1);"' _ "${REPO_ROOT}" "${TMP_DIR}/proj_video_detect"
+
+mkdir -p "${TMP_DIR}/proj_docs_auto"
+assert_ok "./creator-kit recommend --install auto-installs missing local recommended skills and updates executionPlan" \
+  bash -c '
+    "$1/creator-kit" recommend --project-dir "$2" --query "creator-kit-project-documentation creator-kit-autopilot" --scope project --install >/dev/null
+    test -f "$2/.agents/skills/creator-kit-project-documentation/SKILL.md"
+    test -f "$2/.agents/skills/creator-kit-autopilot/SKILL.md"
+    "$1/creator-kit" recommend --project-dir "$2" --query "creator-kit-project-documentation creator-kit-autopilot" --scope project --json | node -e "
+      const d = JSON.parse(require(\"fs\").readFileSync(0, \"utf8\"));
+      if (!d.alreadyInstalledIds.includes(\"creator-kit-autopilot\") || !d.alreadyInstalledIds.includes(\"creator-kit-project-documentation\")) process.exit(1);
+      if (d.missingSkillIds.includes(\"creator-kit-autopilot\") || d.missingSkillIds.includes(\"creator-kit-project-documentation\")) process.exit(1);
+      if (!d.executionPlan || !Array.isArray(d.executionPlan.steps) || !d.executionPlan.steps.some(s => s.skillId === \"creator-kit-autopilot\" && s.status === \"installed\" && s.skillMdPath.endsWith(\"SKILL.md\"))) process.exit(1);
+    "
+  ' _ "${REPO_ROOT}" "${TMP_DIR}/proj_docs_auto"
+
+export ANTIGRAVITY_GLOBAL_SKILLS_DIR="${TMP_DIR}/tui_first_run_global"
+assert_ok "TUI First-Time Setup Wizard prompts for scope (Global default), agent, and installs autopilot skills" \
+  bash -c '
+    printf "1\n1\n1\nq" | "$1/creator-kit" tui >/dev/null
+    test -f "$CREATOR_KIT_PREFS_FILE"
+    test -f "$ANTIGRAVITY_GLOBAL_SKILLS_DIR/creator-kit-autopilot/SKILL.md"
+    test -f "$ANTIGRAVITY_GLOBAL_SKILLS_DIR/creator-kit-stack-advisor/SKILL.md"
+    node -e "const p = JSON.parse(require(\"fs\").readFileSync(process.env.CREATOR_KIT_PREFS_FILE,\"utf8\")); if (!p.first_run_completed || p.default_agent !== \"antigravity\" || p.default_scope !== \"global\" || !p.auto_discovery_installed) process.exit(1);"
+  ' _ "${REPO_ROOT}"
+assert_ok "TUI skips first-time setup on subsequent launch once preferences are saved" \
+  bash -c 'printf "q" | "$1/creator-kit" tui --dry-run >/dev/null' _ "${REPO_ROOT}"
 
 echo ""
 echo "=== Test Summary: PASS=${PASS}, FAIL=${FAIL} ==="

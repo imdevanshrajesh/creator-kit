@@ -19,6 +19,7 @@ import {
   loadManifest,
   resolveMcpConfigPath,
 } from "../core/index.mjs";
+import { loadPreferences, savePreferences } from "../core/preferences.mjs";
 import {
   detectPluginOS,
   loadToolPlugins,
@@ -52,10 +53,9 @@ const TABS = [
   ["playbooks", "3:Guide"],
   ["mcp", "4:MCP"],
   ["plugins", "5:Tools"],
-  ["video", "6:Video"],
-  ["doctor", "7:Doctor"],
-  ["apps", "8:Apps"],
-  ["resources", "9:Resources"],
+  ["doctor", "6:Doctor"],
+  ["apps", "7:Apps"],
+  ["resources", "8:Resources"],
 ];
 
 function stripAnsi(str) {
@@ -102,12 +102,20 @@ export async function runTui({
   actions,
   initialProjectDir = process.cwd(),
   initialDryRun = false,
+  skipSetup = false,
+  forceSetup = false,
 }) {
+  const loadedPrefs = loadPreferences();
+  const prefsData = loadedPrefs.data;
+  const shouldStartSetup =
+    Boolean(forceSetup) || (!prefsData.first_run_completed && !skipSetup);
+
   const state = {
     view: "home", // home | packs | skills | playbooks | mcp | plugins | video | doctor | apps | resources
-    agent: "antigravity",
-    scope: "global",
-    projectDir: path.resolve(initialProjectDir),
+    agent: prefsData.default_agent || "antigravity",
+    scope: prefsData.default_scope || "global",
+    projectDir: path.resolve(prefsData.default_project_dir || initialProjectDir),
+    customSkillsDir: prefsData.custom_skills_dir || "",
     dryRun: Boolean(initialDryRun),
     cursor: 0,
     scroll: 0,
@@ -121,6 +129,17 @@ export async function runTui({
     statusMsg: "",
     statusKind: "info", // info | ok | warn | err
     playbookTab: 0, // 0 = workflows, 1 = pack guides
+    setup: {
+      active: shouldStartSetup,
+      step: "scope", // scope | projectDir | agent | customPath | autopilot
+      scope: prefsData.default_scope || "global",
+      projectDir: path.resolve(prefsData.default_project_dir || initialProjectDir),
+      agent: prefsData.default_agent || "antigravity",
+      customSkillsDir: prefsData.custom_skills_dir || "",
+      cursor: prefsData.default_scope === "project" ? 1 : 0,
+      buffer: "",
+      error: "",
+    },
   };
 
   const plugins = loadToolPlugins(path.join(repoRoot, "plugins"));
@@ -138,7 +157,21 @@ export async function runTui({
   let toolCache = null; // Map<string, boolean>
 
   function getSkillsDir() {
+    if (state.customSkillsDir) {
+      return state.customSkillsDir;
+    }
     return resolveSkillsDir(state.scope, state.projectDir, state.agent, catalogue.compatibility);
+  }
+  function getSetupTargetDir() {
+    if (state.setup.customSkillsDir) {
+      return state.setup.customSkillsDir;
+    }
+    return resolveSkillsDir(
+      state.setup.scope,
+      state.setup.projectDir,
+      state.setup.agent,
+      catalogue.compatibility
+    );
   }
   function getLegacyDir() {
     return resolveLegacySkillsDir(state.scope, state.projectDir, state.agent);
@@ -168,27 +201,6 @@ export async function runTui({
     } catch {
       return new Set();
     }
-  }
-
-  function listVideoProjects() {
-    const projDir = path.join(repoRoot, "projects");
-    if (!fs.existsSync(projDir)) return [];
-    return fs
-      .readdirSync(projDir, { withFileTypes: true })
-      .filter((d) => d.isDirectory() && !d.name.startsWith("."))
-      .map((d) => {
-        const metaPath = path.join(projDir, d.name, "project.json");
-        let meta = { id: d.name, title: d.name, current_stage: "unknown" };
-        if (fs.existsSync(metaPath)) {
-          try {
-            meta = { ...meta, ...JSON.parse(fs.readFileSync(metaPath, "utf8")) };
-          } catch {
-            // ignore malformed metadata
-          }
-        }
-        return meta;
-      })
-      .sort((a, b) => a.id.localeCompare(b.id));
   }
 
   function getSnapshot() {
@@ -255,7 +267,6 @@ export async function runTui({
       skillRecords,
       brokenRows,
       configuredMcpIds: readConfiguredMcpIds(mcpPath),
-      videoProjects: listVideoProjects(),
     };
     return snapshotCache;
   }
@@ -337,7 +348,7 @@ export async function runTui({
   }
 
   function getRows(snap = getSnapshot()) {
-    const { stats, skillRecords, brokenRows, configuredMcpIds, videoProjects } = snap;
+    const { stats, skillRecords, brokenRows, configuredMcpIds } = snap;
     const q = state.searchQuery.trim().toLowerCase();
 
     if (state.view === "home") {
@@ -346,7 +357,7 @@ export async function runTui({
           id: "packs",
           label: "Skill Packs & Skills",
           meta: `${stats.ok}/${stats.total} installed`,
-          desc: `Browse ${packs.length} packs (Superpowers, Anthropics, Caveman, Taste, Hallmark, Archify, Marketing...)`,
+          desc: `Browse ${packs.length} packs (Autopilot, Superpowers, Anthropics, Caveman, Video/3D, Marketing...)`,
         },
         {
           id: "playbooks",
@@ -365,12 +376,6 @@ export async function runTui({
           label: "System Tool Plugins & Security",
           meta: `${plugins.length} plugins + scanners`,
           desc: "Install or run FFmpeg, Git, Docker, Ollama, Semgrep, Trivy, Sandboxes (sbx)",
-        },
-        {
-          id: "video",
-          label: "Video Production Studio",
-          meta: `${videoProjects.length} projects`,
-          desc: "Create video projects, inspect 10-stage workflow, check local media tools",
         },
         {
           id: "doctor",
@@ -396,6 +401,12 @@ export async function runTui({
           meta: `GitHub @ ${ckInfo.ref || "main"}`,
           desc: "Pull latest skills catalog, MCPs, plugins & TUI from GitHub without re-installing",
         },
+        {
+          id: "__setup__",
+          label: "Setup & Default Preferences",
+          meta: `${state.agent} · ${state.scope}`,
+          desc: "Configure default AI agent, install scope (Global/Project), target path & Autopilot skills",
+        },
       ];
     }
 
@@ -406,7 +417,9 @@ export async function runTui({
             !q ||
             p.id.toLowerCase().includes(q) ||
             p.name.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q)
+            p.description.toLowerCase().includes(q) ||
+            (p.when_to_use && p.when_to_use.toLowerCase().includes(q)) ||
+            (Array.isArray(p.tags) && p.tags.some((t) => t.toLowerCase().includes(q)))
         )
         .map((p) => ({ ...p, stats: stats.byPack[p.id] || { total: 0, ok: 0, broken: 0 } }));
     }
@@ -419,7 +432,9 @@ export async function runTui({
           s.id.toLowerCase().includes(q) ||
           s.name.toLowerCase().includes(q) ||
           s.category.toLowerCase().includes(q) ||
-          s.purpose.toLowerCase().includes(q)
+          s.purpose.toLowerCase().includes(q) ||
+          (s.when_to_use && s.when_to_use.toLowerCase().includes(q)) ||
+          (Array.isArray(s.tags) && s.tags.some((t) => t.toLowerCase().includes(q)))
         );
       });
     }
@@ -450,7 +465,10 @@ export async function runTui({
             !q ||
             s.id.toLowerCase().includes(q) ||
             s.name.toLowerCase().includes(q) ||
-            s.category.toLowerCase().includes(q)
+            s.category.toLowerCase().includes(q) ||
+            (s.description && s.description.toLowerCase().includes(q)) ||
+            (s.when_to_use && s.when_to_use.toLowerCase().includes(q)) ||
+            (Array.isArray(s.tags) && s.tags.some((t) => t.toLowerCase().includes(q)))
         )
         .map((s) => {
           const key = Object.keys(s.mcp_config || {})[0];
@@ -493,7 +511,9 @@ export async function runTui({
             t[osKey === "mac" ? "install_macos" : osKey === "windows" ? "install_windows" : "install_linux"] ||
             t.install_macos ||
             "n/a",
-          description: t.security_notes || t.repository,
+          description: t.description || t.security_notes || t.repository,
+          when_to_use: t.when_to_use || "",
+          tags: t.tags || [],
           tool: t,
         };
       });
@@ -503,32 +523,11 @@ export async function runTui({
         (r) =>
           r.id.toLowerCase().includes(q) ||
           r.name.toLowerCase().includes(q) ||
-          r.category.toLowerCase().includes(q)
+          r.category.toLowerCase().includes(q) ||
+          (r.description && r.description.toLowerCase().includes(q)) ||
+          (r.when_to_use && r.when_to_use.toLowerCase().includes(q)) ||
+          (Array.isArray(r.tags) && r.tags.some((t) => t.toLowerCase().includes(q)))
       );
-    }
-
-    if (state.view === "video") {
-      return [
-        { kind: "action", id: "__new__", title: "+ Create New Video Project", meta: "creator new" },
-        {
-          kind: "action",
-          id: "__tools__",
-          title: "Check Local Media Tools (FFmpeg, Manim, Blender, Resolve)",
-          meta: "creator tools",
-        },
-        {
-          kind: "action",
-          id: "__config__",
-          title: "Inspect Studio Config (creator-kit.config.json)",
-          meta: "creator config check",
-        },
-        ...videoProjects.map((p) => ({
-          kind: "project",
-          id: p.id,
-          title: p.title || p.id,
-          meta: p.current_stage || "created",
-        })),
-      ];
     }
 
     if (state.view === "doctor") {
@@ -674,13 +673,6 @@ export async function runTui({
           w
         )
       );
-    } else if (state.inputMode === "newVideo") {
-      lines.push(
-        boxLine(
-          `${ANSI.cyan}New video title:${ANSI.reset} ${state.inputBuffer}█  ${ANSI.dim}(Enter create, Esc cancel)${ANSI.reset}`,
-          w
-        )
-      );
     } else if (state.searchQuery) {
       lines.push(
         boxLine(
@@ -762,8 +754,6 @@ export async function runTui({
             ? `${ANSI.green}● installed${ANSI.reset}`
             : `${ANSI.dim}○ missing  ${ANSI.reset}`;
           rowText = `${prefix}${dot} ${padRight(item.id, 20)} ${ANSI.cyan}${padRight(item.category, 12)}${ANSI.reset} ${ANSI.dim}${item.cmd}${ANSI.reset}`;
-        } else if (state.view === "video") {
-          rowText = `${prefix}${padRight(item.title, 56)} ${ANSI.cyan}${item.meta}${ANSI.reset}`;
         } else if (state.view === "doctor") {
           if (item.kind === "action") {
             rowText = `${prefix}${ANSI.bold}${item.title}${ANSI.reset}  ${ANSI.dim}${item.meta}${ANSI.reset}`;
@@ -805,14 +795,17 @@ export async function runTui({
       d3 =
         curItem.id === "__self_update__"
           ? `${ANSI.dim}Press Enter or U to pull latest CreatorKit Studio from GitHub (${ckInfo.installType} install)${ANSI.reset}`
-          : `${ANSI.dim}Press Enter to open · ←/→ or 0–9 to switch views · U update from GitHub · R refresh${ANSI.reset}`;
+          : curItem.id === "__setup__"
+          ? `${ANSI.dim}Press Enter or S to run the Setup Wizard and update saved default agent/scope/path${ANSI.reset}`
+          : `${ANSI.dim}Press Enter to open · ←/→ or 0–9 to switch views · S Setup · U Update · R Refresh${ANSI.reset}`;
     } else if (state.view === "skills" && curItem) {
+      const tagsStr = Array.isArray(curItem.tags) && curItem.tags.length > 0 ? ` [${curItem.tags.slice(0, 5).join(", ")}]` : "";
       d1 = `${ANSI.bold}${curItem.name}${ANSI.reset} (${curItem.id})  Status: ${curItem.state}  License: ${curItem.license}`;
-      d2 = curItem.purpose;
-      d3 = `${ANSI.dim}Tip: ${PACK_TIPS[curItem.pack] || curItem.security_notes || ""}${ANSI.reset}`;
+      d2 = curItem.when_to_use || curItem.purpose;
+      d3 = `${ANSI.dim}Tip: ${PACK_TIPS[curItem.pack] || curItem.security_notes || ""}${tagsStr}${ANSI.reset}`;
     } else if (state.view === "packs" && curItem) {
       d1 = `${ANSI.bold}${curItem.name}${ANSI.reset} — ${curItem.repository}`;
-      d2 = curItem.description;
+      d2 = curItem.when_to_use || curItem.description;
       d3 = `${ANSI.dim}How to use: ${PACK_TIPS[curItem.id] || ""}${ANSI.reset}`;
     } else if (state.view === "playbooks" && curItem) {
       if (state.playbookTab === 0) {
@@ -829,19 +822,12 @@ export async function runTui({
         ? `  [Deps: ${curItem.dependencies.join(", ")}]`
         : "";
       d1 = `${ANSI.bold}${curItem.name}${ANSI.reset} (${curItem.license || "OSS"}) -> ${snap.mcpPath.replace(os.homedir(), "~")}${ANSI.dim}${deps}${ANSI.reset}`;
-      d2 = curItem.antigravity_note || `Config: ${JSON.stringify(curItem.mcp_config)}`;
-      d3 = `${ANSI.dim}${curItem.security_notes || "Press Enter/i to write config · o for full setup guide"}${ANSI.reset}`;
+      d2 = curItem.description || curItem.antigravity_note || `Config: ${JSON.stringify(curItem.mcp_config)}`;
+      d3 = `${ANSI.dim}${curItem.when_to_use || curItem.security_notes || "Press Enter/i to write config · o for full setup guide"}${ANSI.reset}`;
     } else if (state.view === "plugins" && curItem) {
       d1 = `${ANSI.bold}${curItem.name}${ANSI.reset} (${curItem.id}) — ${curItem.installed ? "Installed locally" : "Not installed"}`;
       d2 = `Install cmd (${osKey}): ${curItem.cmd}`;
-      d3 = `${ANSI.dim}${curItem.description}${ANSI.reset}`;
-    } else if (state.view === "video" && curItem) {
-      d1 = `${ANSI.bold}${curItem.title}${ANSI.reset} (${curItem.meta})`;
-      d2 =
-        curItem.kind === "project"
-          ? `Project workspace: ${path.join(repoRoot, "projects", curItem.id)}`
-          : "Run CreatorKit 10-stage checkpoint video pipeline commands directly.";
-      d3 = `${ANSI.dim}Press Enter to run · Esc/0 Home${ANSI.reset}`;
+      d3 = `${ANSI.dim}${curItem.when_to_use ? `${curItem.description} — ${curItem.when_to_use}` : curItem.description}${ANSI.reset}`;
     } else if (state.view === "doctor" && curItem) {
       d1 =
         curItem.kind === "action"
@@ -894,11 +880,232 @@ export async function runTui({
         ? "↑/↓ Move · Enter Install · r Version · / Search · R Refresh · Esc Home · q Quit"
         : state.view === "apps" || state.view === "resources"
         ? "↑/↓ Move · Enter Open Website · / Search · c Clear Filter · Esc Home · q Quit"
-        : "↑/↓ Move · ←/→ Tabs · Enter Open · 1-9 Jump · U Update Studio · a Agent · s Scope · p Project · d Dry-Run · q Quit";
+        : "↑/↓ Move · ←/→ Tabs · Enter Open · 0-8 Jump · S Setup · U Update · a Agent · s Scope · p Project · d Dry-Run · q Quit";
     lines.push(boxLine(`${ANSI.dim}${keysHint}${ANSI.reset}`, w));
     lines.push(`└${"─".repeat(w - 2)}┘`);
 
     process.stdout.write(`${ANSI.home}${lines.join("\n")}\x1b[J`);
+  }
+
+  function renderSetup() {
+    const cols = Math.max(76, process.stdout.columns || 100);
+    const rowsTotal = Math.max(22, process.stdout.rows || 30);
+    const w = Math.min(cols, 120);
+    const su = state.setup;
+    const resolvedTarget = getSetupTargetDir().replace(os.homedir(), "~");
+    const dryBadge = state.dryRun ? ` ${ANSI.yellow}[DRY-RUN]${ANSI.reset}` : "";
+
+    const lines = [];
+    lines.push(`┌${"─".repeat(w - 2)}┐`);
+    lines.push(
+      boxLine(
+        `${ANSI.bold}${ANSI.cyan}◐▸ CREATORKIT STUDIO — FIRST-TIME SETUP${ANSI.reset}${dryBadge}`,
+        w
+      )
+    );
+    lines.push(
+      boxLine(
+        `${ANSI.dim}Configure your default install scope (Global by default), AI agent, target path & Autopilot skills.${ANSI.reset}`,
+        w
+      )
+    );
+    lines.push(`├${"─".repeat(w - 2)}┤`);
+
+    const stepHeader =
+      su.step === "scope"
+        ? "Step 1/3 — Where should CreatorKit install skills by default?"
+        : su.step === "projectDir"
+        ? "Step 1b/3 — Project Directory Path"
+        : su.step === "agent"
+        ? "Step 2/3 — Select Your Primary AI Agent"
+        : su.step === "customPath"
+        ? "Step 2b/3 — Custom Skills Target Directory (optional)"
+        : "Step 3/3 — Install AI Auto-Discovery Skills (Autopilot)?";
+
+    lines.push(boxLine(`${ANSI.bold}${ANSI.cyan}${stepHeader}${ANSI.reset}`, w));
+    lines.push(boxLine("", w));
+
+    if (su.step === "scope") {
+      const opts = [
+        {
+          label: "1) Global Install (Default — Recommended)",
+          desc: "Installs into your user profile (~/.gemini/config/skills, etc.) so skills work across all repos.",
+        },
+        {
+          label: "2) Project Install",
+          desc: "Installs inside a specific repository folder (.agents/skills, .claude/skills, etc.).",
+        },
+      ];
+      opts.forEach((o, idx) => {
+        const active = su.cursor === idx;
+        const row = `${active ? "> " : "  "}${o.label}`;
+        lines.push(
+          boxLine(active ? `${ANSI.inverse}${padRight(row, w - 4)}${ANSI.reset}` : row, w)
+        );
+        lines.push(boxLine(`    ${ANSI.dim}${o.desc}${ANSI.reset}`, w));
+      });
+    } else if (su.step === "projectDir") {
+      lines.push(boxLine(`Project directory: ${ANSI.cyan}${su.buffer}█${ANSI.reset}`, w));
+      lines.push(
+        boxLine(
+          `${ANSI.dim}Enter a repository path (creates it if missing) and press Enter.${ANSI.reset}`,
+          w
+        )
+      );
+    } else if (su.step === "agent") {
+      const agents = catalogue.compatibility.agents;
+      SUPPORTED_AGENTS.forEach((id, idx) => {
+        const info = agents[id];
+        const previewPath = resolveSkillsDir(su.scope, su.projectDir, id, catalogue.compatibility).replace(
+          os.homedir(),
+          "~"
+        );
+        const active = su.cursor === idx;
+        const defTag = id === "antigravity" ? " (Default)" : "";
+        const row = `${active ? "> " : "  "}${idx + 1}) ${padRight(`${info.name}${defTag}`, 36)} ${ANSI.dim}${previewPath}${ANSI.reset}`;
+        lines.push(
+          boxLine(
+            active ? `${ANSI.inverse}${padRight(stripAnsi(row), w - 4)}${ANSI.reset}` : row,
+            w
+          )
+        );
+      });
+      lines.push(boxLine("", w));
+      lines.push(
+        boxLine(
+          `${ANSI.dim}Current target path: ${resolvedTarget}  (press 'e' to customize path)${ANSI.reset}`,
+          w
+        )
+      );
+    } else if (su.step === "customPath") {
+      lines.push(boxLine(`Target skills directory: ${ANSI.cyan}${su.buffer}█${ANSI.reset}`, w));
+      lines.push(
+        boxLine(
+          `${ANSI.dim}Leave blank and press Enter to use the agent's standard path.${ANSI.reset}`,
+          w
+        )
+      );
+    } else if (su.step === "autopilot") {
+      lines.push(
+        boxLine(
+          `Autopilot skills (${ANSI.cyan}creator-kit-autopilot${ANSI.reset} + ${ANSI.cyan}creator-kit-stack-advisor${ANSI.reset}) let your AI agent`,
+          w
+        )
+      );
+      lines.push(
+        boxLine(
+          "look through CreatorKit Studio's catalog and auto-install required skills for each project.",
+          w
+        )
+      );
+      lines.push(boxLine("", w));
+      const opts = [
+        "1) Yes — Install Autopilot skills now (Recommended)",
+        "2) No  — Skip for now (install manually in the TUI anytime)",
+      ];
+      opts.forEach((label, idx) => {
+        const active = su.cursor === idx;
+        const row = `${active ? "> " : "  "}${label}`;
+        lines.push(
+          boxLine(active ? `${ANSI.inverse}${padRight(row, w - 4)}${ANSI.reset}` : row, w)
+        );
+      });
+    }
+
+    const footerHeight = 6;
+    while (lines.length < rowsTotal - footerHeight) {
+      lines.push(boxLine("", w));
+    }
+
+    lines.push(`├${"─".repeat(w - 2)}┤`);
+    lines.push(
+      boxLine(
+        `Summary: Agent=${ANSI.cyan}${su.agent}${ANSI.reset}  Scope=${ANSI.cyan}${su.scope}${ANSI.reset}  Target=${ANSI.dim}${resolvedTarget}${ANSI.reset}`,
+        w
+      )
+    );
+    lines.push(
+      boxLine(
+        su.error
+          ? `${ANSI.red}${su.error}${ANSI.reset}`
+          : `${ANSI.dim}Config saved to: ${loadedPrefs.path.replace(os.homedir(), "~")}${ANSI.reset}`,
+        w
+      )
+    );
+    lines.push(`├${"─".repeat(w - 2)}┤`);
+    const hint =
+      su.step === "projectDir" || su.step === "customPath"
+        ? "Type path · Enter Confirm · Esc Back"
+        : su.step === "agent"
+        ? "↑/↓ Move · 1-4 Quick Pick · Enter Confirm · e Custom Path · Esc Back"
+        : "↑/↓ Move · 1-2 Quick Pick · Enter Confirm · Esc Skip Setup · q Quit";
+    lines.push(boxLine(`${ANSI.dim}${hint}${ANSI.reset}`, w));
+    lines.push(`└${"─".repeat(w - 2)}┘`);
+
+    process.stdout.write(`${ANSI.home}${lines.join("\n")}\x1b[J`);
+  }
+
+  function finishSetup(installAutopilot) {
+    const su = state.setup;
+    state.agent = su.agent;
+    state.scope = su.scope;
+    state.projectDir = su.projectDir;
+    state.customSkillsDir = su.customSkillsDir;
+    su.active = false;
+    su.error = "";
+
+    if (!state.dryRun) {
+      savePreferences({
+        first_run_completed: true,
+        default_agent: su.agent,
+        default_scope: su.scope,
+        default_project_dir: su.scope === "project" ? su.projectDir : "",
+        custom_skills_dir: su.customSkillsDir,
+        auto_discovery_installed: Boolean(installAutopilot),
+      });
+    }
+
+    let autoMsg = "";
+    let statusKind = "ok";
+    if (installAutopilot && typeof actions.runInstall === "function") {
+      const iArgs = [
+        "--pack",
+        "autopilot",
+        "--agent",
+        su.agent,
+        "--scope",
+        su.scope,
+        "--project-dir",
+        su.projectDir,
+      ];
+      if (su.customSkillsDir) iArgs.push("--skills-dir", su.customSkillsDir);
+      if (state.dryRun) iArgs.push("--dry-run");
+      const origLog = console.log;
+      const origErr = console.error;
+      console.log = () => {};
+      console.error = () => {};
+      let rc = 0;
+      try {
+        rc = actions.runInstall(iArgs);
+      } finally {
+        console.log = origLog;
+        console.error = origErr;
+      }
+      if (rc === 0) {
+        autoMsg = state.dryRun
+          ? " · [DRY-RUN] would install autopilot skills"
+          : " · Installed autopilot skills (creator-kit-autopilot, creator-kit-stack-advisor)";
+      } else {
+        autoMsg = ` · Autopilot install exited with code ${rc}`;
+        statusKind = "warn";
+      }
+    }
+
+    invalidateSnapshot();
+    setStatus(
+      `${state.dryRun ? "[DRY-RUN] " : ""}Setup complete: ${su.agent} (${su.scope})${autoMsg}`,
+      statusKind
+    );
   }
 
   function showFullPlaybook(pb) {
@@ -975,7 +1182,7 @@ export async function runTui({
     process.stdin.resume();
     process.stdout.write(`${ANSI.altOn}${ANSI.hideCursor}${ANSI.clear}`);
 
-    const onResize = () => render();
+    const onResize = () => (state.setup.active ? renderSetup() : render());
 
     const cleanup = (code = 0) => {
       process.stdout.removeListener("resize", onResize);
@@ -989,6 +1196,152 @@ export async function runTui({
     const onKey = (_str, key = {}) => {
       if (key.ctrl && key.name === "c") {
         cleanup(0);
+        return;
+      }
+
+      if (state.setup.active) {
+        const su = state.setup;
+        su.error = "";
+
+        if (su.step === "projectDir" || su.step === "customPath") {
+          if (key.name === "escape") {
+            su.step = su.step === "projectDir" ? "scope" : "agent";
+            su.cursor = 0;
+            renderSetup();
+            return;
+          }
+          if (key.name === "return") {
+            const val = su.buffer.trim();
+            if (su.step === "projectDir") {
+              const expanded = val.startsWith("~/") ? path.join(os.homedir(), val.slice(2)) : val;
+              const resolved = path.resolve(expanded || process.cwd());
+              if (!fs.existsSync(resolved)) {
+                if (!state.dryRun) {
+                  try {
+                    fs.mkdirSync(resolved, { recursive: true });
+                  } catch (err) {
+                    su.error = `Cannot create directory: ${err.message}`;
+                    renderSetup();
+                    return;
+                  }
+                }
+              } else if (!fs.statSync(resolved).isDirectory()) {
+                su.error = `Not a directory: ${resolved}`;
+                renderSetup();
+                return;
+              }
+              su.projectDir = resolved;
+              su.step = "agent";
+              su.cursor = Math.max(0, SUPPORTED_AGENTS.indexOf(su.agent));
+            } else {
+              const expanded = val.startsWith("~/") ? path.join(os.homedir(), val.slice(2)) : val;
+              su.customSkillsDir = val ? path.resolve(expanded) : "";
+              su.step = "autopilot";
+              su.cursor = 0;
+            }
+            renderSetup();
+            return;
+          }
+          if (key.name === "backspace") {
+            su.buffer = su.buffer.slice(0, -1);
+          } else if (_str && _str.length === 1 && !key.ctrl && !key.meta) {
+            su.buffer += _str;
+          }
+          renderSetup();
+          return;
+        }
+
+        if (_str === "q") {
+          cleanup(0);
+          return;
+        }
+
+        if (key.name === "escape") {
+          if (su.step === "agent") {
+            su.step = "scope";
+            su.cursor = su.scope === "project" ? 1 : 0;
+            renderSetup();
+            return;
+          }
+          if (su.step === "autopilot") {
+            su.step = "agent";
+            su.cursor = Math.max(0, SUPPORTED_AGENTS.indexOf(su.agent));
+            renderSetup();
+            return;
+          }
+          finishSetup(false);
+          render();
+          return;
+        }
+
+        if (su.step === "scope") {
+          if (key.name === "up" || _str === "k") su.cursor = 0;
+          else if (key.name === "down" || _str === "j") su.cursor = 1;
+          else if (_str === "1") {
+            su.scope = "global";
+            su.step = "agent";
+            su.cursor = Math.max(0, SUPPORTED_AGENTS.indexOf(su.agent));
+          } else if (_str === "2") {
+            su.scope = "project";
+            su.step = "projectDir";
+            su.buffer = su.projectDir;
+          } else if (key.name === "return") {
+            if (su.cursor === 0) {
+              su.scope = "global";
+              su.step = "agent";
+              su.cursor = Math.max(0, SUPPORTED_AGENTS.indexOf(su.agent));
+            } else {
+              su.scope = "project";
+              su.step = "projectDir";
+              su.buffer = su.projectDir;
+            }
+          }
+          renderSetup();
+          return;
+        }
+
+        if (su.step === "agent") {
+          if (key.name === "up" || _str === "k") {
+            su.cursor = Math.max(0, su.cursor - 1);
+          } else if (key.name === "down" || _str === "j") {
+            su.cursor = Math.min(SUPPORTED_AGENTS.length - 1, su.cursor + 1);
+          } else if (_str === "e") {
+            su.step = "customPath";
+            su.buffer = su.customSkillsDir || getSetupTargetDir();
+          } else if (_str >= "1" && _str <= "4") {
+            su.agent = SUPPORTED_AGENTS[Number(_str) - 1];
+            su.step = "autopilot";
+            su.cursor = 0;
+          } else if (key.name === "return") {
+            su.agent = SUPPORTED_AGENTS[su.cursor] || "antigravity";
+            su.step = "autopilot";
+            su.cursor = 0;
+          }
+          renderSetup();
+          return;
+        }
+
+        if (su.step === "autopilot") {
+          if (key.name === "up" || _str === "k") su.cursor = 0;
+          else if (key.name === "down" || _str === "j") su.cursor = 1;
+          else if (_str === "1") {
+            finishSetup(true);
+            render();
+            return;
+          } else if (_str === "2") {
+            finishSetup(false);
+            render();
+            return;
+          } else if (key.name === "return") {
+            finishSetup(su.cursor === 0);
+            render();
+            return;
+          }
+          renderSetup();
+          return;
+        }
+
+        renderSetup();
         return;
       }
 
@@ -1023,25 +1376,12 @@ export async function runTui({
             if (fs.existsSync(resolved) && fs.statSync(resolved).isDirectory()) {
               state.projectDir = resolved;
               state.scope = "project";
+              state.customSkillsDir = "";
               invalidateSnapshot();
               setStatus(`Project directory set to ${resolved}`, "ok");
             } else {
               setStatus(`Directory not found: ${resolved}`, "err");
             }
-          } else if (mode === "newVideo" && val) {
-            const rc = suspendAndRun(() => {
-              const pyBin = process.platform === "win32" ? "python" : "python3";
-              return (
-                spawnSync(pyBin, [path.join(repoRoot, "scripts", "creator.py"), "new", val], {
-                  stdio: "inherit",
-                }).status ?? 1
-              );
-            });
-            invalidateSnapshot();
-            setStatus(
-              rc === 0 ? `Created video project "${val}"` : `Failed to create project`,
-              rc === 0 ? "ok" : "err"
-            );
           }
         } else if (key.name === "backspace") {
           state.inputBuffer = state.inputBuffer.slice(0, -1);
@@ -1136,6 +1476,18 @@ export async function runTui({
         render();
         return;
       }
+      if (_str === "S") {
+        state.setup.active = true;
+        state.setup.step = "scope";
+        state.setup.scope = state.scope;
+        state.setup.agent = state.agent;
+        state.setup.projectDir = state.projectDir;
+        state.setup.customSkillsDir = state.customSkillsDir;
+        state.setup.cursor = state.scope === "project" ? 1 : 0;
+        state.setup.error = "";
+        renderSetup();
+        return;
+      }
       if (_str === "U") {
         triggerSelfUpdate();
         render();
@@ -1144,6 +1496,7 @@ export async function runTui({
       if (_str === "a") {
         const idx = (SUPPORTED_AGENTS.indexOf(state.agent) + 1) % SUPPORTED_AGENTS.length;
         state.agent = SUPPORTED_AGENTS[idx];
+        state.customSkillsDir = "";
         invalidateSnapshot();
         setStatus(`Switched agent -> ${state.agent}`, "info");
         render();
@@ -1151,6 +1504,7 @@ export async function runTui({
       }
       if (_str === "s") {
         state.scope = state.scope === "global" ? "project" : "global";
+        state.customSkillsDir = "";
         invalidateSnapshot();
         setStatus(`Switched scope -> ${state.scope}`, "info");
         render();
@@ -1186,6 +1540,18 @@ export async function runTui({
         if (curItem.id === "__self_update__") {
           triggerSelfUpdate();
           render();
+          return;
+        }
+        if (curItem.id === "__setup__") {
+          state.setup.active = true;
+          state.setup.step = "scope";
+          state.setup.scope = state.scope;
+          state.setup.agent = state.agent;
+          state.setup.projectDir = state.projectDir;
+          state.setup.customSkillsDir = state.customSkillsDir;
+          state.setup.cursor = state.scope === "project" ? 1 : 0;
+          state.setup.error = "";
+          renderSetup();
           return;
         }
         switchView(curItem.id);
@@ -1414,31 +1780,6 @@ export async function runTui({
         }
       }
 
-      if (state.view === "video" && key.name === "return" && curItem) {
-        if (curItem.id === "__new__") {
-          state.inputMode = "newVideo";
-          state.inputBuffer = "";
-          render(snap, listRows);
-          return;
-        }
-        const pyBin = process.platform === "win32" ? "python" : "python3";
-        suspendAndRun(() => {
-          const args =
-            curItem.id === "__tools__"
-              ? ["tools"]
-              : curItem.id === "__config__"
-              ? ["config", "check"]
-              : ["status", curItem.id];
-          return (
-            spawnSync(pyBin, [path.join(repoRoot, "scripts", "creator.py"), ...args], {
-              stdio: "inherit",
-            }).status ?? 1
-          );
-        });
-        render(snap, listRows);
-        return;
-      }
-
       if ((state.view === "apps" || state.view === "resources") && key.name === "return" && curItem) {
         const res = openUrlInBrowser(curItem.url);
         if (!res.ok) {
@@ -1480,6 +1821,10 @@ export async function runTui({
 
     process.stdin.on("keypress", onKey);
     process.stdout.on("resize", onResize);
-    render();
+    if (state.setup.active) {
+      renderSetup();
+    } else {
+      render();
+    }
   });
 }
